@@ -243,7 +243,7 @@ main() {
     command_exists jq || die "jq not found on PATH"
     CLAUDE="$(command -v claude 2> /dev/null || true)"
     [[ -n "$CLAUDE" ]] || CLAUDE="$HOME/.local/bin/claude"
-    [[ -x "$CLAUDE" ]] || die "claude not found (install Claude Code first: see docs/TOOLS.md)"
+    [[ -x "$CLAUDE" ]] || die "claude not found (install Claude Code first: see .config/claude/README.md)"
 
     ((APPLY)) || echo "Dry run: nothing will change. Re-run with --apply to act."
     wants marketplaces && sync_marketplaces
