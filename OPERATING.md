@@ -321,7 +321,7 @@ Top-level directories, one sentence each.
 - **`bin/`** — Helper scripts: platform detection, `dotfiles-doctor/link/update/backup/restore/bench-shell/worktree/sync/why`, and the validators `validate-doc-links`, `check-alias-references`. See `bin/README.md`.
 - **`install/`** — Package manifests: `Brewfile`, `Caskfile`, `npmfile`, `Rustfile`, `pacmanfile`, `Codefile` (VSCodium extensions), `duti` (macOS file associations).
 - **`test/`** — BATS test suite. Run with `make test`. Pattern: `test_*.bats`, helpers in `test_helper/`.
-- **`.github/`** — `workflows/ci.yml` (`make lint`, BATS on macOS and Ubuntu, the Ubuntu and full-install Arch containers, the curl installer, a macOS fresh install) and `dependabot.yml`. `make verify` before pushing is still the local gate. `.pre-commit-config.yaml` is available for local hooks (`pre-commit install`).
+- **`.github/`** — `workflows/ci.yml` (`make lint`, BATS on macOS and Ubuntu, the Ubuntu and full-install Arch containers, the curl installer, a macOS fresh install) and `dependabot.yml`. `make verify` before pushing is still the local gate.
 - **`docs/`** — `hermes.md`, `feature-map.md`, ADRs (`adr/`) and `agents/`: notes the engineering skills read.
 - **`omarchy/`** — The Omarchy 4.x layer: the Field Notebook and Monochrome 43 rices (theme, Hyprland module, packages, session scripts), pinned shell plugins, bar layout, idle timeouts, theme hooks, and `setup.sh` (`make omarchy`). Not stowed.
 - **`spicetify/`** — Monochrome 43 Spotify theme, linked into Spicetify by hand (see its README). Not stowed.
