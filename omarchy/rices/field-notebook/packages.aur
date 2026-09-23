@@ -1,5 +1,5 @@
-vesktop-bin
-ttf-fraunces
-ttf-instrument-sans
-cbonsai
-gh-dash-bin
+vesktop-bin                     # Discord client whose settings carry the Field Notebook look; `fn-session` opens it on workspace 3.
+ttf-fraunces                    # Display serif from lscaturchio.xyz, used by the Field Notebook rice.
+ttf-instrument-sans             # Text sans from lscaturchio.xyz, used by the Field Notebook rice.
+cbonsai                         # Terminal bonsai, a Field Notebook terminal extra.
+gh-dash-bin                     # GitHub dashboard TUI: the GitHub pane of the Field Notebook session.
