@@ -43,7 +43,7 @@ them every time, not only when one happens to trigger:
   apply/dry-run/undo (stow, `.zshenv`, SSH Include, tool-owned dirs). Links
   only; installs nothing but stow.
 - `make verify` — the gate: shell syntax, shellcheck, markdownlint, shell-surface
-  tests, stale-ref grep, doc-link, tool-catalog and doctor-tool validators, BATS,
+  tests, stale-ref grep, doc-link, tool-catalog validator, BATS,
   and a Docker fresh-install (`SKIP_DOCKER=1`, `SKIP_LINTERS=1` to skip parts).
   It is a superset of CI. `make test` is just BATS (`bats test`).
 - CI (`.github/workflows/ci.yml`) runs the same checks plus the curl installer.
@@ -80,9 +80,8 @@ them every time, not only when one happens to trigger:
   `test/allowlist/system-tools.txt` — `check-alias-references` fails otherwise.
 - Portable shell only in anything sourced on macOS (no GNU-only flags).
 - Conventional commits; one change per commit; update `docs/TOOLS.md` in the
-  same commit that adds or removes a package. If that package provides a
-  command `dotfiles-doctor` probes, `make verify-doctor-tools` will tell you
-  what else to update.
+  same commit that adds or removes a package. Whether `dotfiles-doctor` probes
+  it is `tier=` on its manifest line (`install/README.md` § Entry format).
 - Manifests under `install/` are read only through `bin/manifest`, never
   parsed inline.
 
