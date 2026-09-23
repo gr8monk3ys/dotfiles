@@ -478,3 +478,20 @@ brew bundle --file=~/dotfiles-backup/YYYYMMDD/Brewfile
 - [Cargo Book](https://doc.rust-lang.org/cargo/)
 - [Pacman Wiki](https://wiki.archlinux.org/title/Pacman)
 - [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux)
+
+## Installed by hand
+
+Some tools have no manifest line, so their reason lives here:
+
+- **DaVinci Resolve** (macOS): no Homebrew cask, because Blackmagic gates the
+  download behind a registration form. Install the free version from the Mac
+  App Store or blackmagicdesign.com; on Arch it comes from the AUR.
+- **Linux counterparts of the GUI casks**: on Arch, Spotify, GIMP, Inkscape,
+  Blender, Godot, OBS, Steam and Proton Mail Bridge come from the official
+  repos, and VSCodium, DaVinci Resolve and spicetify-cli from the AUR. None
+  are in `pacmanfile`, which mirrors the Brewfile (terminal tools this repo
+  configures) and which `test/Dockerfile.arch` installs whole. Install them
+  with `sudo pacman -S --needed spotify-launcher gimp inkscape blender godot
+  obs-studio protonmail-bridge steam`.
+- **hermes-agent**: vendor installer, run by `make hermes-offline apply=1`
+  (see [docs/hermes.md](../docs/hermes.md)).
