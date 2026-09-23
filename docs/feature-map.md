@@ -50,6 +50,7 @@ in [`test/allowlist/feature-map-internal.txt`](../test/allowlist/feature-map-int
 | Markdown link check | `bin/validate-doc-links` | `make verify-doc-links` | `Markdown links are valid.` |
 | Verification report | `bin/ci-summary` | `bin/ci-summary --log <verify.log>` | writes a Markdown report of that run to stdout |
 | Everything CI checks | `Makefile` | `make verify` (`SKIP_DOCKER=1`, `SKIP_LINTERS=1`) | exits non-zero if any part fails |
+| The static checks only (what CI's Lint job runs) | `Makefile` | `make lint` | exits non-zero if a linter or validator fails; under `CI=true` a missing linter fails too |
 | One part of the checks | `Makefile` | `make verify-shellcheck`, `make verify-markdown`, `make verify-stale-refs`, `make verify-doc-links`, `make verify-tests`, `make verify-docker` | each exits 0 when it passes; a missing linter or Docker is reported as skipped |
 | Quick pre-push checks | `Makefile` | `make daily` | ends `Daily checks passed` |
 | Test suites | `test/` | `make test`, `make test-docker`, `make test-docker-arch`, `make test-docker-interactive` | BATS summary (container targets not run) |
