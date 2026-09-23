@@ -54,8 +54,9 @@ core-macos: brew git
 # pacman on PATH (bin/pacman, now gone); install-kind does the same in bash.
 AS_ROOT := $(if $(filter 0,$(shell id -u)),,sudo)
 
+# The system upgrade is the pacman kind's update, so SKIP_KINDS=pacman skips it.
 core-arch:
-	$(AS_ROOT) pacman -Syu --noconfirm
+	@$(DOTFILES_DIR)/bin/install-kind update pacman
 
 # `link`, `unlink` and `link-dry-run` depend on this, so it may only ensure
 # stow is present. It used to depend on core-arch, which made even
