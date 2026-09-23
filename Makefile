@@ -191,13 +191,14 @@ test-setup:
 	esac
 
 # The static checks: no bats, no packages, nothing platform-specific. CI's Lint
-# job runs exactly this, once per PR; the Tests jobs run only the suite.
+# job runs exactly this. `verify:` lists the same targets rather than `lint`,
+# because bin/ci-summary reports each prerequisite of `verify:` by name.
 lint: verify-shellcheck verify-markdown verify-stale-refs verify-doc-links
 
 # No separate syntax or shell-surface steps: shellcheck parses every bin/
 # script, and the suite (verify-tests) parses and sources the zsh surface.
 # Both used to run here as well, so each check ran two or three times.
-verify: lint verify-tests verify-docker
+verify: verify-shellcheck verify-markdown verify-stale-refs verify-doc-links verify-tests verify-docker
 	@echo "✓ Verification complete"
 
 # The containers are the only local checks that run a platform's real `make`

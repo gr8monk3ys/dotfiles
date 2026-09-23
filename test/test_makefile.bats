@@ -52,3 +52,10 @@ load 'test_helper/common'
 	assert_success
 	[[ "$output" == *"install-kind update pacman"* ]]
 }
+
+# `verify:` repeats lint's targets instead of naming `lint`, for ci-summary's
+# sake (see the Makefile); this keeps the two lists from drifting apart.
+@test "verify runs every lint target, then the suite and the containers" {
+	prereqs() { sed -n "s/^$1:[[:space:]]*//p" "$DOTFILES_DIR/Makefile"; }
+	[[ "$(prereqs verify)" == "$(prereqs lint) verify-tests verify-docker" ]]
+}
