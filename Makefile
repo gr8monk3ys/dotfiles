@@ -22,7 +22,7 @@ export XDG_CONFIG_HOME = $(HOME)/.config
 export STOW_DIR = $(DOTFILES_DIR)
 
 .PHONY: all macos arch link unlink link-dry-run test test-setup verify \
-        verify-config-live verify-shell verify-shellcheck verify-markdown verify-shell-surface verify-stale-refs verify-doc-links verify-tests \
+        verify-config-live verify-shellcheck verify-markdown verify-stale-refs verify-doc-links verify-tests \
         doctor init update backup firefox claude-themes claude-sync hermes-offline omarchy worktree-add worktree-list worktree-remove worktree-prune \
         backup-compress backup-cleanup bench-shell daily clean restore restore-zshenv brew-update brew-cleanup \
         brew git packages-macos packages-arch core-macos core-arch \
@@ -174,7 +174,10 @@ test-setup:
 		exit 1; \
 	fi
 
-verify: verify-shell verify-shellcheck verify-markdown verify-shell-surface verify-stale-refs verify-doc-links verify-tests verify-docker
+# No separate syntax or shell-surface steps: shellcheck parses every bin/
+# script, and the suite (verify-tests) parses and sources the zsh surface.
+# Both used to run here as well, so each check ran two or three times.
+verify: verify-shellcheck verify-markdown verify-stale-refs verify-doc-links verify-tests verify-docker
 	@echo "✓ Verification complete"
 
 # The container tests are the only checks that exercise the fresh-install path,
@@ -198,23 +201,6 @@ verify-docker:
 		else $(MAKE) test-docker-arch; fi; \
 	else echo "⚠️  Docker not reachable; fresh-install container tests SKIPPED (run 'make test-docker test-docker-arch' where Docker exists)"; fi
 
-# One `zsh -n` per file: `zsh -n a b` checks only `a` (b becomes $1), and the
-# glob keeps a new .config/zsh/*.zsh from being left out of the list.
-verify-shell:
-	@echo "Running shell syntax checks..."
-	@if command -v zsh >/dev/null 2>&1; then \
-		for f in .zshenv .config/zsh/.zshrc .config/zsh/*.zsh; do \
-			zsh -n "$$f" || exit 1; \
-		done; \
-	else \
-		echo "⚠️  zsh not found; skipping zsh syntax checks"; \
-	fi
-	@for script in bin/*; do \
-		if [ -f "$$script" ] && head -n1 "$$script" | grep -q "bash"; then \
-			bash -n "$$script"; \
-		fi; \
-	done
-
 verify-stale-refs:
 	@echo "Checking for stale migration references..."
 	@PATTERN='OneHalfDark|base16-onedark|e06c75|d19a66|\.config/\.aliases|org\.alacritty|tokyonight|LF_ICONS|CODE_QUALITY_REPORT|lorenozsca7|oh-my-zsh|Oh My Zsh'; \
@@ -236,10 +222,6 @@ verify-stale-refs:
 verify-doc-links:
 	@echo "Validating markdown links..."
 	@bin/validate-doc-links
-
-verify-shell-surface:
-	@echo "Running shell-surface tests..."
-	@bats test/test_shell_surface.bats test/test_alias_checker.bats
 
 # Mirrors the Lint job in .github/workflows/ci.yml. Kept here so `make verify`
 # is a superset of CI rather than a subset of it: shellcheck and markdownlint
@@ -282,7 +264,7 @@ verify-tests:
 	@$(MAKE) test
 
 ## Run core pre-push checks (fast local confidence loop)
-daily: verify-shell verify-doc-links verify-tests
+daily: verify-doc-links verify-tests
 	@echo "✓ Daily checks passed"
 
 doctor:
