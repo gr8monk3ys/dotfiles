@@ -48,7 +48,6 @@ in [`test/allowlist/feature-map-internal.txt`](../test/allowlist/feature-map-int
 | Merge a green PR | `bin/gh-merge-green`, `bin/gh-merge-local-green` | `bin/gh-merge-green <pr>`, `bin/gh-merge-local-green <pr> -R owner/repo -- <check>` | each prints its usage line with no arguments (merging not run) |
 | Alias check | `bin/check-alias-references` | `bin/check-alias-references` | `all aliases resolve` |
 | Tool catalog check | `bin/validate-tool-docs` | `make verify-tool-docs` | `Tool catalog is in sync with install manifests.` |
-| Doctor tool list check | `bin/validate-doctor-tools` | `make verify-doctor-tools` | `dotfiles-doctor tool lists are in sync with install manifests.` |
 | Markdown link check | `bin/validate-doc-links` | `make verify-doc-links` | `Markdown links are valid.` |
 | Verification report | `bin/ci-summary` | `bin/ci-summary --log <verify.log>` | writes a Markdown report of that run to stdout |
 | Everything CI checks | `Makefile` | `make verify` (`SKIP_DOCKER=1`, `SKIP_LINTERS=1`) | exits non-zero if any part fails |
