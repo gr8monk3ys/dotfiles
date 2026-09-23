@@ -108,8 +108,8 @@ make link
 ```
 
 Or `stow --adopt` then `git checkout -- .config` to discard the adopted copies.
-`~/.config/git/config` (Omarchy's) does not collide: this repo ships `git/ignore`
-and a `config.local.example`, not `git/config`. Starship: Omarchy writes
+This repo ships `git/config` too, so an Omarchy-written `~/.config/git/config` has
+to be moved aside the same way. Starship: Omarchy writes
 `~/.config/starship.toml`; `.zshrc` sets `STARSHIP_CONFIG` to
 `~/.config/starship/starship.toml`, so zsh uses ours (bash keeps Omarchy's).
 
