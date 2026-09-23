@@ -1,7 +1,8 @@
 #!/usr/bin/env bats
 #
-# The Makefile's own preamble: how it finds its tools and hands PATH to
-# recipes. Behaviour that belongs to a target lives with that target's module.
+# The Makefile's own preamble and dispatch: how it finds its tools, hands PATH
+# to recipes, and picks a target per platform. Behaviour that belongs to a
+# target lives with that target's module.
 
 load 'test_helper/common'
 
@@ -58,4 +59,53 @@ load 'test_helper/common'
 @test "verify runs every lint target, then the suite and the containers" {
 	prereqs() { sed -n "s/^$1:[[:space:]]*//p" "$DOTFILES_DIR/Makefile"; }
 	[[ "$(prereqs verify)" == "$(prereqs lint) verify-tests verify-docker" ]]
+}
+
+@test "Makefile does not use GNU-only find -xtype" {
+	run grep -n -- "-xtype" Makefile
+	assert_failure
+}
+
+# Regression: `make macos` ran a `bash` target whose guard was always true
+# and whose body would have `chsh`'d the login shell to bash.
+@test "Makefile has no bash/sudo targets and macos never touches the login shell" {
+	run grep -E -n '^(bash|sudo):' Makefile
+	assert_failure
+	run make -n macos SKIP_KINDS="brew cask npm rust"
+	assert_success
+	[[ "$output" != *"chsh"* ]]
+	[[ "$output" != *"sudo -v"* ]]
+	# macos still reaches the editor-extension step. Asserting on `make -n`
+	# is right here and only here: this is a claim about make's dependency
+	# graph, which is make's job. What install-kind then *does* is asserted
+	# by running it, in test_install_kind.bats.
+	[[ "$output" == *"install-kind code"* ]]
+}
+
+# Regression: install.sh cased on `bin/platform detect` and called make
+# macos/arch/link itself, duplicating the Makefile's own OS dispatch. The two
+# disagreed: platform detect can return "unknown", and make had no target for
+# it, so only the curl installer covered that platform.
+@test "make has a target for every value bin/platform detect can return" {
+	local os
+	for os in macos arch linux unknown; do
+		run make -n "$os"
+		assert_success
+	done
+}
+
+# Regression: `stow-macos: brew` made "symlinks only" install Homebrew via
+# curl on a fresh Mac. With stow present, `make link` must touch nothing else.
+@test "make link does not bootstrap Homebrew when stow is present" {
+	command -v stow >/dev/null 2>&1 || skip "stow not installed"
+	run make -n OS=macos link
+	assert_success
+	[[ "$output" != *"curl"* ]]
+	[[ "$output" != *"brew install"* ]]
+}
+
+@test "make link has a rule for generic linux" {
+	run make -n OS=linux link
+	assert_success
+	[[ "$output" == *"bin/dotfiles-link\" --apply"* ]]
 }
