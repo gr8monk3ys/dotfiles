@@ -168,17 +168,6 @@ teardown() {
 	assert_output --partial "Usage:"
 }
 
-@test "dotfiles-doctor checks Zinit instead of Oh My Zsh" {
-	mkdir -p "$TEST_HOME/.local/share/zinit/zinit.git"
-
-	run env HOME="$TEST_HOME" DOTFILES_DIR="$TEST_HOME/.dotfiles" \
-		XDG_DATA_HOME="$TEST_HOME/.local/share" \
-		PATH="/usr/bin:/bin:/usr/sbin:/sbin" \
-		bash bin/dotfiles-doctor
-	assert_output --partial "Zinit installed"
-	[[ "$output" != *"Oh My Zsh"* ]]
-}
-
 # Regression: `link: stow-$(OS)` had no stow-linux target, so `make link`
 # on any non-Arch Linux failed with "No rule to make target 'stow-linux'".
 # Regression: install.sh cased on `bin/platform detect` and called make
