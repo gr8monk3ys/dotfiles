@@ -109,3 +109,23 @@ load 'test_helper/common'
 	assert_success
 	[[ "$output" == *"bin/dotfiles-link\" --apply"* ]]
 }
+
+# Regression: make help advertised `daily` as running shell checks it no
+# longer ran, and omitted a dozen real targets. Both directions are checked:
+# every target help names exists, and every .PHONY target is either named in
+# help or listed here as internal plumbing.
+@test "make help names every public target and only real ones" {
+	local internal=" all core-macos core-arch packages-macos packages-arch"
+	internal+=" stow-macos stow-arch stow-linux linux unknown brew git help "
+	run make -s -C "$DOTFILES_DIR" help
+	assert_success
+	local help="$output" t status=0
+	for t in $(grep -oE '(make |\| )[a-z][a-z-]*' <<< "$help" | awk '{print $2}' | sort -u); do
+		grep -qE "^$t:" "$DOTFILES_DIR/Makefile" || { echo "help names a missing target: $t"; status=1; }
+	done
+	for t in $(sed -n '/^\.PHONY:/,/^$/p' "$DOTFILES_DIR/Makefile" | tr -d '\\' | tr ' ' '\n' | grep -E '^[a-z]'); do
+		[[ "$internal" == *" $t "* ]] && continue
+		grep -qwE -- "$t" <<< "$help" || { echo "public target missing from help: $t"; status=1; }
+	done
+	return $status
+}
