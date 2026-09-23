@@ -10,7 +10,7 @@ make test-setup
 ```
 
 One target installs everything the suite needs — bats-core, bats-support,
-bats-assert, zsh and stow — with pacman, apt-get or Homebrew, whichever the
+bats-assert, zsh, stow and jq — with pacman, apt-get or Homebrew, whichever the
 machine has. CI and both container images use it too, so there is one
 install recipe rather than one per environment. Ubuntu needs 24.04 or later:
 older releases ship a bats that predates `run --separate-stderr`.
