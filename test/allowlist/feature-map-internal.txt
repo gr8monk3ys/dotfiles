@@ -16,4 +16,3 @@ make stow-arch       # prerequisite of link, unlink and link-dry-run
 make stow-linux      # prerequisite of link, unlink and link-dry-run
 make stow-macos      # prerequisite of link, unlink and link-dry-run
 make unknown         # what `make` runs when the platform is unrecognised
-bin/pacman           # sudo wrapper that shadows pacman on the Makefile's PATH

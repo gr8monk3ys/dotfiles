@@ -613,13 +613,6 @@ BATS_REPORT_DIR=/tmp/r SKIP_DOCKER=1 make verify 2>&1 | tee /tmp/verify.log
 bin/ci-summary --log /tmp/verify.log --report /tmp/r
 ```
 
-## Compatibility Helpers
-
-### [pacman](pacman)
-
-Wrapper that invokes `/usr/bin/pacman`, using `sudo` automatically when needed.
-Helps non-root installations on Arch Linux.
-
 ## Adding New Scripts
 
 1. Create script with shebang (`#!/usr/bin/env bash`)

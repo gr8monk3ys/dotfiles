@@ -53,7 +53,7 @@ make
 
 [Omarchy](https://github.com/basecamp/omarchy) is Arch + Hyprland. `bin/platform detect`
 still says `arch` on it; `bin/platform is-omarchy` distinguishes it. The install
-path is `make arch`: `pacman -Syu` via `bin/pacman` (sudo wrapper), then
+path is `make arch`: `pacman -Syu` (through `sudo` unless already root), then
 `install/pacmanfile`, then `make link`. The Omarchy half of the rice (theme,
 Hyprland, bar, plugins, zsh in Ghostty) is a separate, dry-run-first step:
 `make omarchy` (see [`omarchy/README.md`](omarchy/README.md)).

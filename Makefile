@@ -50,8 +50,12 @@ unknown: link
 
 core-macos: brew git
 
+# pacman needs root. Escalate here rather than through a wrapper that shadows
+# pacman on PATH (bin/pacman, now gone); install-kind does the same in bash.
+AS_ROOT := $(if $(filter 0,$(shell id -u)),,sudo)
+
 core-arch:
-	pacman -Syu --noconfirm
+	$(AS_ROOT) pacman -Syu --noconfirm
 
 # `link`, `unlink` and `link-dry-run` depend on this, so it may only ensure
 # stow is present. It used to depend on core-arch, which made even
@@ -62,7 +66,7 @@ stow-arch:
 	@true
 else
 stow-arch:
-	pacman -S --needed --noconfirm stow
+	$(AS_ROOT) pacman -S --needed --noconfirm stow
 endif
 
 # Only pull in the Homebrew bootstrap when stow is actually missing, so
