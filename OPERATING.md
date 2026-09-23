@@ -130,8 +130,11 @@ reports the login shell. The terminal is chosen in
 re-install). Nothing in it conflicts with an Omarchy package.
 
 **Updating.** `omarchy update` (Omarchy and system packages) is separate from
-`make update`, which knows nothing about Omarchy. Run both. Do not run
-`omarchy plugin update` on the pinned plugins; see `omarchy/README.md`.
+`make update`, which knows nothing about Omarchy. `make update` runs
+`pacman -Syu` too, as the pacman kind's update, but without Omarchy's own
+steps; on Omarchy run `omarchy update`, then `make update SKIP_KINDS=pacman`.
+Do not run `omarchy plugin update` on the pinned plugins; see
+`omarchy/README.md`.
 
 ### Fresh-laptop checklist
 
@@ -166,7 +169,7 @@ Commands you re-run routinely.
 | `make link-dry-run` | Preview those changes without applying (`bin/dotfiles-link`). |
 | `make init` | Create the git-ignored identity files (git, jj). Safe to re-run; never overwrites. |
 | `make doctor` | Comprehensive health check (symlinks, package managers, shell config, local config, tool presence). |
-| `make update` | Update all packages (Homebrew, npm, Cargo, Zinit plugins). |
+| `make update` | Update every manifest kind (Homebrew, casks, npm, Cargo, pacman, editor extensions), then Zinit and Neovim plugins. |
 | `make backup` | Snapshot configs + package lists. `backup-compress` / `backup-cleanup` variants exist. |
 | `make bench-shell` | Benchmark interactive zsh startup against a budget (default 900ms). |
 | `make daily` | Fast pre-push check: shell syntax + doc links + tests. |
@@ -179,7 +182,7 @@ Commands you re-run routinely.
 | `make help` | List every target with its one-line description. |
 
 `make <target>` wraps the matching `bin/dotfiles-*` script, which also runs standalone
-(`dotfiles-doctor --verbose`, `dotfiles-update --skip-brew`, `dotfiles-restore --dry-run`).
+(`dotfiles-doctor --verbose`, `dotfiles-update --skip brew`, `dotfiles-restore --dry-run`).
 See `bin/README.md` for flags.
 
 ### Testing and verification
