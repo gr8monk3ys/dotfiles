@@ -394,6 +394,19 @@ EOS
 	assert_output "0"
 }
 
+@test "scripts and tests that run on macOS use no bash 4 builtins (macOS ships bash 3.2)" {
+	# The pattern is split so this test's own source does not match it.
+	run bash -c "git grep -nE '\\b(map)file\\b|\\b(read)array\\b|declare -[a-zA-Z]*A' \
+		-- bin test install.sh | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#'"
+	[[ -z "$output" ]] || {
+		echo "bash 4 builtin found; macOS runs these under bash 3.2. Fill arrays with"
+		echo "  while IFS= read -r x; do arr+=(\"\$x\"); done < <(producer)"
+		echo "and replace associative arrays with parallel arrays or awk:"
+		echo "$output"
+		return 1
+	}
+}
+
 # Prints file:line for every pipe into a quiet grep (grep, egrep or fgrep with
 # -q, --quiet or --silent anywhere among its arguments). Lines continued with a
 # trailing `|` or `\` are joined first; comment lines and `||` are not pipes.
@@ -445,8 +458,8 @@ find_pipes_into_quiet_grep() {
 	# bites when timing goes the wrong way, so it shows up as a flaky test.
 	# Scoped to the trees that run under pipefail; plain-sh files have neither
 	# pipefail nor here-strings.
-	local files
-	mapfile -t files < <(git ls-files -- bin omarchy test install.sh)
+	local f files=()
+	while IFS= read -r f; do files+=("$f"); done < <(git ls-files -- bin omarchy test install.sh)
 	run find_pipes_into_quiet_grep "${files[@]}"
 	[[ -z "$output" ]] || {
 		echo "Pipe into grep -q found. Feed grep a here-string or a file instead:"
