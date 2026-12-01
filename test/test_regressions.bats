@@ -459,7 +459,7 @@ find_pipes_into_quiet_grep() {
 	# Scoped to the trees that run under pipefail; plain-sh files have neither
 	# pipefail nor here-strings.
 	local f files=()
-	while IFS= read -r f; do files+=("$f"); done < <(git ls-files -- bin omarchy test install.sh)
+	while IFS= read -r f; do files+=("$f"); done < <(git grep -lI '' -- bin omarchy test install.sh)
 	run find_pipes_into_quiet_grep "${files[@]}"
 	[[ -z "$output" ]] || {
 		echo "Pipe into grep -q found. Feed grep a here-string or a file instead:"
