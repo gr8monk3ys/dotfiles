@@ -1,0 +1,19 @@
+# test/allowlist/feature-map-internal.txt
+#
+# make targets and bin/ scripts that docs/feature-map.md leaves out because no
+# user runs them directly: dependency edges of other targets and helpers the
+# Makefile calls. Everything else needs a row (test_feature_map.bats).
+#
+# Format: `make <target>` or `bin/<name>`, one per line, with the reason.
+
+make brew            # bootstraps Homebrew for the targets that depend on it
+make core-arch       # first step of `make arch` (pacman -Syu)
+make core-macos      # first step of `make macos`
+make git             # step of `make macos`
+make packages-arch   # step of `make arch`
+make packages-macos  # step of `make macos`
+make stow-arch       # prerequisite of link, unlink and link-dry-run
+make stow-linux      # prerequisite of link, unlink and link-dry-run
+make stow-macos      # prerequisite of link, unlink and link-dry-run
+make unknown         # what `make` runs when the platform is unrecognised
+bin/pacman           # sudo wrapper that shadows pacman on the Makefile's PATH
