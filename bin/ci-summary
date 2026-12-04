@@ -116,7 +116,7 @@ report_validators() {
         elif [[ -n "$header" ]] && ! grep -qF "$header" "$LOG"; then
             status="no output found"
         elif [[ -n "$header" ]] && grep -qE 'Skipping|SKIPPED' <<< "$(section "$header" "$next_header")"; then
-            status="skipped: $(section "$header" "$next_header" | grep -m1 -E 'Skipping|SKIPPED' |
+            status="skipped: $(grep -m1 -E 'Skipping|SKIPPED' <<< "$(section "$header" "$next_header")" |
                 sed 's/^[^A-Za-z]*//; s/|/\\|/g')"
         else
             status="passed"
