@@ -231,3 +231,4 @@ credentials.json
 
 # SSH signing keys carry an email address (identity stays out of tracked config)
 .config/git/allowed_signers
+CLAUDE.local.md
