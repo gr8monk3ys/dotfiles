@@ -26,7 +26,21 @@
       "Read(*.p12)",
       "Read(*.pfx)",
       "Read(credentials.json)",
-      "Read(serviceAccount*.json)"
+      "Read(serviceAccount*.json)",
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./.env.*.local)",
+      "Read(./**/.env)",
+      "Read(./**/.env.local)",
+      "Read(./secrets/**)",
+      "Read(./.config/age/key.txt)",
+      "Read(./.age/**)",
+      "Read(./**/*.age)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
+      "Read(./**/credentials.json)",
+      "Read(./**/*.credential)",
+      "Read(./**/*.secret)"
     ]
   }
 }
