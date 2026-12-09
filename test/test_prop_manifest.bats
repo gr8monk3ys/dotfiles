@@ -146,7 +146,8 @@ gen_entry() {
         prop_pick "" ", args: [\"no-quarantine\"]" " # trailing comment" ", link: false # x"
         LINE+="$REPLY$trail"
     else
-        LINE="$lead$NAME$trail"
+        prop_pick "" " # a rationale" "  # cmd=x tier=core why"
+        LINE="$lead$NAME$REPLY$trail"
     fi
 }
 
@@ -168,7 +169,7 @@ gen_invalid() {
         case "$REPLY" in
             0) LINE="$name$bad" ;;
             1) LINE="$name $name" ;;                # two words
-            2) LINE="$name # inline comments are not allowed" ;;
+            2) LINE="$name # colour=red an unknown metadata key" ;;
         esac
     fi
 }
