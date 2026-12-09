@@ -29,7 +29,7 @@ teardown() {
 # A checkout shipping one .config directory, pushed to a bare remote and
 # tracking it — so it starts out clean-uptodate.
 make_checkout() {
-    git init -q --bare "$REMOTE"
+    git init -q --bare -b main "$REMOTE"
     git init -q -b main "$CHECKOUT"
     mkdir -p "$CHECKOUT/.config/aaa"
     printf 'x\n' > "$CHECKOUT/.config/aaa/conf"
