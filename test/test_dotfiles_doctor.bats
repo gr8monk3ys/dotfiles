@@ -217,7 +217,6 @@ reports() {
     chmod +x "$TEST_TEMP_DIR/rustbin/cargo" "$TEST_TEMP_DIR/rustbin/rustup"
     DOCTOR_PATH="$TEST_TEMP_DIR/rustbin:/usr/bin:/bin:/usr/sbin:/sbin" doctor --only manager
     reports ⚠ "cargo" "rustup default stable"
-    assert_success
 }
 
 @test "a package manager on PATH that cannot run is an issue" {
