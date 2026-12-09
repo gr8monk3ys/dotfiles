@@ -490,7 +490,7 @@ Some tools have no manifest line, so their reason lives here:
   Blender, Godot, OBS, Steam and Proton Mail Bridge come from the official
   repos, and VSCodium, DaVinci Resolve and spicetify-cli from the AUR. None
   are in `pacmanfile`, which mirrors the Brewfile (terminal tools this repo
-  configures) and which `test/Dockerfile.arch` installs whole. Install them
+  configures) and which the Arch container (`make test-docker-arch`) installs whole. Install them
   with `sudo pacman -S --needed spotify-launcher gimp inkscape blender godot
   obs-studio protonmail-bridge steam`.
 - **hermes-agent**: vendor installer, run by `make hermes-offline apply=1`

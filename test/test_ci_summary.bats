@@ -70,7 +70,7 @@ fake_log() {
     assert_success
     assert_output --partial "| \`verify-doc-links\` | **FAILED** |"
     assert_output --partial "| \`verify-tests\` | not run |"
-    assert_output --partial "| \`verify-shell\` | passed |"
+    assert_output --partial "| \`verify-shellcheck\` | passed |"
     assert_output --partial "make verify\`: failure"
 }
 

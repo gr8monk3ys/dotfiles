@@ -8,6 +8,15 @@ on:
   pull_request:
     branches: [main]
 
+# Each check runs once per PR, and every job calls a make target rather than
+# carrying its own recipe, so CI and `make verify` cannot drift apart:
+#   Lint                 make lint (linters + validators)
+#   Tests (os)           make test-setup, make verify without linters or
+#                        Docker (summary + BATS report), link/unlink round-trip
+#   Container (distro)   make test-docker[-arch]: the platform's real `make`,
+#                        then the suite and doctor, in a clean image
+#   Installer            the curl | bash entry point
+#   Fresh install (os)   bare `make` on a runner with nothing preinstalled
 jobs:
   lint:
     name: Lint
@@ -15,23 +24,19 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
 
-      - name: ShellCheck bin/
-        uses: ludeeus/action-shellcheck@00b27aa7cb85167568cb48a3838b75f4265f2bca
-        with:
-          scandir: ./bin
-          severity: warning
+      # Pinned to the versions `make verify` is run with locally. The runner's
+      # own shellcheck is older and would disagree with the local gate.
+      - name: Install linters
+        env:
+          SHELLCHECK_VERSION: v0.11.0
+        run: |
+          curl -fsSL "https://github.com/koalaman/shellcheck/releases/download/${SHELLCHECK_VERSION}/shellcheck-${SHELLCHECK_VERSION}.linux.x86_64.tar.xz" \
+            | tar -xJ -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/shellcheck-${SHELLCHECK_VERSION}" >> "$GITHUB_PATH"
+          npm install --global markdownlint-cli@0.49.1
 
-      - name: markdownlint
-        uses: articulate/actions-markdownlint@17b8abe7407cd17590c006ecc837c35e1ac3ed83
-        with:
-          config: .markdownlint.json
-          files: "**/*.md"
-          ignore: |
-            .github
-            test
-
-      - name: Validators (doc links, tool catalog, stale refs)
-        run: make verify-doc-links verify-stale-refs
+      - name: make lint
+        run: make lint
 
   test:
     name: Tests
@@ -43,32 +48,20 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
 
-      - name: Install bats (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          brew install bats-core
-          brew tap bats-core/bats-core
-          brew trust bats-core/bats-core 2>/dev/null || true
-          brew install bats-support bats-assert stow
+      - name: make test-setup
+        run: make test-setup
 
-      - name: Install bats (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y bats zsh stow
-          sudo mkdir -p /usr/lib/bats
-          sudo git clone --depth 1 https://github.com/bats-core/bats-support.git /usr/lib/bats/bats-support
-          sudo git clone --depth 1 https://github.com/bats-core/bats-assert.git /usr/lib/bats/bats-assert
-
-      # The gate is unchanged: `make verify`, failing the job when it fails
-      # (shell: bash runs with -o pipefail, so tee does not mask the status).
-      # BATS_REPORT_DIR only makes `make test` also write TAP, a junit
-      # report and the property-test seeds for the two steps below.
-      - name: make verify (no Docker)
+      # `make verify` minus what other jobs own: linters run in Lint, the
+      # containers in Container. The validators are cheap and run here too,
+      # so the summary below covers the whole gate. shell: bash runs with
+      # -o pipefail, so tee does not mask the status. BATS_REPORT_DIR makes
+      # `make test` also write TAP, a junit report and the property seeds.
+      - name: make verify (no linters, no Docker)
         id: verify
         shell: bash
         env:
           SKIP_DOCKER: "1"
+          SKIP_LINTERS: "1"
           TERM: xterm
           BATS_REPORT_DIR: ${{ runner.temp }}/bats-report
         run: make verify 2>&1 | tee "$RUNNER_TEMP/verify.log"
@@ -103,28 +96,28 @@ jobs:
           make unlink
           test ! -L "$HOME/.zshenv"
 
-  # The repo claims Arch (incl. Omarchy) support, but nothing verified it:
-  # `make test-docker-arch` existed and was in no gate, so install/pacmanfile
-  # sat at 8 packages — no zsh, no neovim, no starship — without failing
-  # anything. This job is that gate. GitHub's runners are amd64, so the
-  # linux/amd64 image is native here and costs about as much as Ubuntu.
+  # Arch (incl. Omarchy) is a supported platform, and this is the job that
+  # proves it: the container runs `make` (= `make arch`: pacman -Syu, the whole
+  # install/pacmanfile under STRICT_PACKAGES, link), then the suite and doctor.
+  # GitHub's runners are amd64, so the linux/amd64 image is native here. The
+  # Ubuntu leg runs the generic-Linux path (`make` = link only).
   container:
     name: Container (${{ matrix.distro }})
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        distro: [ubuntu, arch]
+        include:
+          - distro: ubuntu
+            target: test-docker
+          - distro: arch
+            target: test-docker-arch
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
 
-      - name: make test-docker (${{ matrix.distro }})
-        run: |
-          if [ "${{ matrix.distro }}" = "arch" ]; then
-            make test-docker-arch
-          else
-            make test-docker
-          fi
+      - name: make ${{ matrix.target }}
+        run: make ${{ matrix.target }}
 
   installer:
     name: Installer
@@ -141,9 +134,11 @@ jobs:
           test -L "$HOME/.zshenv"
           test -L "$HOME/.config/starship"
 
-  # Full fresh-machine install: Homebrew bootstrap, every formula and day-one
-  # cask, npm globals, rustup + crates, link, real zsh boot, doctor. This is
-  # the only check that proves `make` works on a machine that has nothing.
+  # Bare `make` on a runner. On macOS that is the full fresh-machine install:
+  # Homebrew bootstrap, every formula and day-one cask, npm globals, rustup +
+  # crates, link, a real zsh boot, doctor. On ubuntu-latest `make` resolves to
+  # the generic `linux` target, which only links; Ubuntu is not a supported
+  # platform, and the Arch full install is Container (arch).
   install:
     name: Fresh install (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -155,7 +150,7 @@ jobs:
       - name: Strip the runner's preinstalled Homebrew (macOS)
         if: startsWith(matrix.os, 'macos')
         run: |
-          brew uninstall --ignore-dependencies --force $(brew list --formula)
+          brew list --formula | xargs brew uninstall --ignore-dependencies --force
           brew uninstall --cask --force firefox google-chrome
           brew cleanup --prune-prefix
           /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/uninstall.sh)"
