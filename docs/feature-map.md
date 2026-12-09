@@ -21,8 +21,8 @@ in [`test/allowlist/feature-map-internal.txt`](../test/allowlist/feature-map-int
 | Upgrade or clean up Homebrew | `Makefile` | `make brew-update`, `make brew-cleanup` | `make -n brew-update brew-cleanup` prints the `brew` commands (not run) |
 | Detect the platform | `bin/platform` | `bin/platform detect` | prints `macos`, `arch`, `linux` or `unknown` (`arch` here) |
 | Preview linking configs into `$HOME` | `bin/dotfiles-link` | `make link-dry-run` or `bin/dotfiles-link` | starts `Dry run: nothing will change.`, lists `would link ...` lines, exit 0 |
-| Link / unlink configs | `bin/dotfiles-link` | `make link`, `make unlink` | a second `make link` reports `Everything already in place.`; `make unlink` ends `Dotfiles unlinked successfully!` |
-| Put back the `.zshenv` that linking replaced | `Makefile` | `make restore-zshenv` | `Restored .zshenv from <backup>`, or `No .zshenv backup found` with exit 0 |
+| Link / unlink configs | `bin/link`, `bin/dotfiles-link` | `make link`, `make unlink` (`bin/link apply`, `bin/link undo`) | a second `make link` or `make unlink` reports `Everything already in place.`; bare `bin/link` is the dry run |
+| Put back the `.zshenv` that linking replaced | `bin/dotfiles-link` | `make restore-zshenv` (same as `make unlink`) | `do      restore <backup> -> ~/.zshenv` |
 | Which managed paths are linked | `bin/link-state` | `bin/link-state [home]` | one `state<TAB>path` row per path; `--states` lists the states |
 | Remove broken links into this checkout | `Makefile` | `make clean` | prints `Removed <path>` per broken link, then `Cleanup complete` |
 | Set up local git/jj identity | `bin/dotfiles-init` | `make init` | `make init check=1` names each unconfigured file and exits non-zero (`bin/dotfiles-init --check` exits 1) |

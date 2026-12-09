@@ -43,6 +43,14 @@ That is a system audio change with real consequences if you get it wrong —
 notably, volume keys stop working on a Multi-Output Device — so it is left for
 you to do deliberately rather than applied by `make`.
 
+## Linked unfolded
+
+cava writes default `shaders/` and `themes/` into its config directory on any
+start where they are missing. Folded into the checkout, those writes landed in
+the repo. `.config/cava/` is a tool-owned path in `bin/dotfiles-link`, so
+`make link` makes `~/.config/cava` a real directory holding a link per tracked
+file, and whatever cava writes stays outside the checkout.
+
 ## Gotchas
 
 - Needs Microphone permission for whatever terminal it runs in; macOS prompts

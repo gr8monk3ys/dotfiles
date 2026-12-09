@@ -13,6 +13,8 @@ Everything since 1.0.0 (2025-10-24), by theme.
 
 - `bin/dotfiles-link`: the steps behind `make link` — `~/.zshenv`, `stow` of `.config/`, `~/.ssh` and its Include, `~/.local/runtime` — as one dry-run-by-default script on `bin/lib/plan.sh`, so the dry run and the real run can no longer disagree. `test/test_dotfiles_link.bats` covers it against a fixture HOME
 
+- `bin/link`: `link` (dry run), `link apply`, `link undo`, in front of `bin/dotfiles-link`. `make unlink` is `link undo` on the same plan engine, so it previews like the rest and only removes a `~/.zshenv` that is this checkout's link. **Tool-owned** config dirs (`cava`, `mpd`) are linked unfolded, so a tool's own writes stay out of the checkout; a folded link from an older `make link` is unfolded in place. The dry run now prints exactly the real run's lines, `would` for `do`, including each stow operation
+
 - `.config/claude/themes/` with `lscaturchio.json` and `lscaturchio-light.json`: Claude Code themes in the colours of lscaturchio.xyz (dark and light), and `bin/claude-themes` (and `make claude-themes`) to place them in `~/.claude/themes`, which is where Claude Code reads custom themes — the stow target `~/.config/claude/themes` is never opened. Per-file symlinks by default so a theme made with `/theme` stays local, `--copy` where symlinks are not available, and a same-named file it did not write is backed up first. `windows/setup.ps1` copies them on Windows. These two files are deliberately not drawn from `danse.conf`: they match the website, not the desktop. `test/test_claude_themes.bats` covers it against a fixture directory
 
 - `bin/validate-config-live` (and `make verify-config-live`): asserts that tools actually honour the configs this repo tracks. `make link` proves a file is in place and `bin/link-state` proves it resolves into the checkout; neither proves the tool reads it, and twelve configs here were tracked, linked, documented and applying to nothing. Each probe must be offline, fast, and fail when the config is _not_ honoured — asserting a file exists is not a probe, which is the mistake it exists to catch. Tools with no probe meeting that bar are deliberately absent rather than probed badly
@@ -95,6 +97,8 @@ Everything since 1.0.0 (2025-10-24), by theme.
 - `SETUP.md`, `CONTRIBUTING.md`, `MAKEFILE.md`, `TODO.md` (folded into the three top-level docs)
 
 ### Fixed
+
+- `make unlink` deleted `~/.zshenv` even when it was a real file rather than this checkout's link, and `make restore-zshenv` moved the backup over whatever was at `~/.zshenv`; both are now `bin/link undo`, which leaves data it did not create alone
 
 - `make verify-shell` syntax-checked only `.zshenv`: it passed every zsh file to one `zsh -n`, which reads the first as the script and the rest as its arguments. It now checks each file, and globs `.config/zsh/*.zsh` instead of a hand-kept list that had already left out `lib.zsh`
 
