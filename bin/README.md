@@ -103,20 +103,29 @@ complete it — because it is the one thing on the machine nothing else can
 reproduce. `dotfiles-doctor` is a reporter over `--status` and carries no
 detection of its own.
 
+### [link](link)
+
+The front door to `dotfiles-link`: `link` (or `link dry-run`) previews,
+`link apply` links (`make link`), `link undo` reverses it (`make unlink`).
+
 ### [dotfiles-link](dotfiles-link)
 
 Links this checkout into `$HOME` — the steps behind `make link`: `~/.zshenv`
 to the checkout's `.zshenv` (a real file there is moved to
 `~/.zshenv.dotfiles-bak` first; `make unlink` puts it back), `stow` of
-`.config/` into `$XDG_CONFIG_HOME`, `~/.ssh` (700) and `~/.ssh/config` (600)
+`.config/` into `$XDG_CONFIG_HOME`, the tool-owned dirs (`cava`, `mpd`)
+linked unfolded so what the tool writes stays out of the checkout, `~/.ssh` (700) and `~/.ssh/config` (600)
 with the `config.d` Include appended once, and `~/.local/runtime` (700). Dry
-run by default, showing stow's own `LINK`/`UNLINK` lines; idempotent.
+run by default, showing stow's own `LINK`/`UNLINK` lines; idempotent. The dry
+run prints exactly the real run's lines, with `would` where it says `do`.
+`--undo` is the reverse (stow, tool-owned links, `.zshenv` and its backup).
 
 **Usage:**
 
 ```bash
 dotfiles-link                # dry run (also --dry-run)
 dotfiles-link --apply        # do it
+dotfiles-link --undo --apply # the reverse
 # or
 make link-dry-run
 make link

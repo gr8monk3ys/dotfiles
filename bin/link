@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# link - Link this checkout into $HOME, or undo it. The front door to
+# bin/dotfiles-link, which does the work through bin/lib/plan.sh.
+#
+# Usage:
+#   link              same as `link dry-run`
+#   link dry-run      print what apply would do; change nothing
+#   link apply        link the checkout into $HOME (`make link`)
+#   link undo         remove the links, restore a pre-link ~/.zshenv
+#                     (`make unlink`)
+#
+# dry-run prints exactly apply's lines with "would" where apply says "do".
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+case "${1:-dry-run}" in
+    dry-run) exec "$SCRIPT_DIR/dotfiles-link" ;;
+    apply) exec "$SCRIPT_DIR/dotfiles-link" --apply ;;
+    undo) exec "$SCRIPT_DIR/dotfiles-link" --undo --apply ;;
+    -h | --help | help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *)
+        echo "link: unknown mode: $1 (try --help)" >&2
+        exit 2
+        ;;
+esac

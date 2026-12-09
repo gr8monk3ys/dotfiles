@@ -83,21 +83,14 @@ stow-linux:
 		elif command -v dnf >/dev/null 2>&1; then sudo dnf install -y stow; \
 		else echo "stow not found: install it with your package manager"; exit 1; fi; }
 
-# bin/dotfiles-link owns the steps (.zshenv, stow, ~/.ssh Include, runtime
-# dir); `link-dry-run` is the same script without --apply.
+# bin/dotfiles-link owns the steps (.zshenv, stow, tool-owned dirs, ~/.ssh
+# Include, runtime dir); `link-dry-run` is the same script without --apply and
+# `unlink` is `bin/link undo`, its reverse.
 link: stow-$(OS)
 	@DOTFILES_DIR="$(DOTFILES_DIR)" "$(MAKEFILE_DIR)/bin/dotfiles-link" --apply
 
 unlink: stow-$(OS)
-	@echo "Unlinking dotfiles..."
-	stow --delete -t "$(XDG_CONFIG_HOME)" .config
-	# Remove .zshenv symlink
-	rm -f "$(HOME)/.zshenv"
-	# Restore the backup dotfiles-link made, or the legacy pre-dotfiles-link one
-	for bak in "$(HOME)/.zshenv.dotfiles-bak" "$(HOME)/.zshenv.bak"; do \
-		if [ -f "$$bak" ] && [ ! -e "$(HOME)/.zshenv" ]; then mv -v "$$bak" "$(HOME)/.zshenv"; fi; \
-	done
-	@echo "Dotfiles unlinked successfully!"
+	@DOTFILES_DIR="$(DOTFILES_DIR)" "$(MAKEFILE_DIR)/bin/link" undo
 
 brew:
 	bin/platform has brew || curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh | bash
@@ -446,15 +439,9 @@ restore:
 	@bin/dotfiles-restore $(if $(backup),$(backup),)
 
 ## Restore the .zshenv backup made by `make link` (or the legacy .zshenv.bak)
-restore-zshenv:
-	@for bak in "$(HOME)/.zshenv.dotfiles-bak" "$(HOME)/.zshenv.bak"; do \
-		if [ -f "$$bak" ]; then \
-			mv "$$bak" "$(HOME)/.zshenv"; \
-			echo "✓ Restored .zshenv from $$bak"; \
-			exit 0; \
-		fi; \
-	done; \
-	echo "No .zshenv backup found"
+# Restoring the backup is part of undo; this recipe's own copy moved the
+# backup over whatever was at ~/.zshenv.
+restore-zshenv: unlink
 
 brew-update:
 	@echo "Updating Homebrew..."
@@ -529,7 +516,7 @@ help:
 	@echo "  make omarchy [apply=1] [only=<step>] [rice=<name>] - Omarchy rice + desktop settings"
 	@echo "                      on Omarchy (omarchy/setup.sh; dry run unless apply=1)"
 	@echo "  make restore [backup=/path] - Restore latest/specified backup snapshot"
-	@echo "  make restore-zshenv - Restore legacy .zshenv backup only"
+	@echo "  make restore-zshenv - Same as unlink: undo links, restore the pre-link .zshenv"
 	@echo "  make bench-shell [runs=7] [budget=900] - Benchmark zsh startup budget"
 	@echo "  make daily        - Run core pre-push checks (shell, docs, tests)"
 	@echo "  make worktree-add name=<task> [base=main] - New isolated worktree"
