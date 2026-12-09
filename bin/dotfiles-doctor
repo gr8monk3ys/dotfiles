@@ -97,6 +97,8 @@ manager  outdated              warn run 'dotfiles-update'
 manager  missing               warn -
 manager  required-missing      fail -
 manager  not-applicable        info -
+manager  broken                fail on PATH but fails to run; broken install?
+manager  no-toolchain          warn run 'rustup default stable'
 tool     runs                  pass -
 tool     broken                fail on PATH but fails to run; broken install?
 tool     missing               warn -
@@ -292,6 +294,9 @@ classify_managers() {
 
     if tool_runs cargo; then
         emit runs cargo "$(cargo --version 2> /dev/null)"
+    elif command_exists cargo && command_exists rustup; then
+        # rustup's cargo proxy fails on every call until a toolchain is chosen
+        emit no-toolchain cargo "$(command -v cargo)"
     else
         probe_tool cargo missing "not installed"
     fi

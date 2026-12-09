@@ -206,6 +206,30 @@ reports() {
     reports ✗ "eza" "fails to run"
 }
 
+@test "rustup's cargo with no default toolchain warns and names the fix" {
+    # A fresh `make arch` installs rustup, whose cargo proxy is on PATH but
+    # fails on every call until a toolchain is chosen. install-kind treats
+    # that as a skip; the doctor has to agree rather than fail the run.
+    make_checkout
+    mkdir -p "$TEST_TEMP_DIR/rustbin"
+    printf '#!/bin/sh\nexit 1\n' > "$TEST_TEMP_DIR/rustbin/cargo"
+    printf '#!/bin/sh\nexit 0\n' > "$TEST_TEMP_DIR/rustbin/rustup"
+    chmod +x "$TEST_TEMP_DIR/rustbin/cargo" "$TEST_TEMP_DIR/rustbin/rustup"
+    DOCTOR_PATH="$TEST_TEMP_DIR/rustbin:/usr/bin:/bin:/usr/sbin:/sbin" doctor --only manager
+    reports ⚠ "cargo" "rustup default stable"
+    assert_success
+}
+
+@test "a package manager on PATH that cannot run is an issue" {
+    make_checkout
+    mkdir -p "$TEST_TEMP_DIR/brokenbin"
+    printf '#!/bin/sh\nexit 1\n' > "$TEST_TEMP_DIR/brokenbin/npm"
+    chmod +x "$TEST_TEMP_DIR/brokenbin/npm"
+    DOCTOR_PATH="$TEST_TEMP_DIR/brokenbin:/usr/bin:/bin:/usr/sbin:/sbin" doctor --only manager
+    assert_failure
+    reports ✗ "npm" "fails to run"
+}
+
 @test "a missing optional tool is information, not a warning" {
     # A PATH of bare utilities, not /usr/bin: after a real `make arch` (the
     # Arch container) ouch and eza live in /usr/bin, so "missing" has to be
