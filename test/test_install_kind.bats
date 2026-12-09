@@ -570,6 +570,6 @@ STUB
     run_kind record rust "$TEST_TEMP_DIR"
     assert_success
     run grep -m1 '^cargo PATH=' "$CALL_LOG"
-    assert_output "cargo PATH=$TEST_HOME/.cargo/bin:$STUB_BIN:$DOTFILES_DIR/bin:/usr/bin:/bin"
+    assert_output "cargo PATH=$TEST_HOME/.cargo/bin:$STUB_BIN:$DOTFILES_DIR/bin:$SYS_BIN"
 }
 

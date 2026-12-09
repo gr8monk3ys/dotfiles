@@ -45,8 +45,10 @@ load 'test_helper/common'
 	[[ "$output" != *"-Syu"* ]]
 }
 
+# The upgrade itself is the pacman kind's update verb; test_install_kind.bats
+# asserts that it runs `pacman -Syu --noconfirm`.
 @test "make arch still runs the full upgrade" {
 	run make -n -C "$DOTFILES_DIR" arch OS=arch
 	assert_success
-	[[ "$output" == *"pacman -Syu --noconfirm"* ]]
+	[[ "$output" == *"install-kind update pacman"* ]]
 }

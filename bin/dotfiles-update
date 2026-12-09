@@ -198,7 +198,7 @@ main() {
             --skip)
                 # Validated here: a misspelt kind in SKIP_KINDS matches
                 # nothing, so it would silently skip nothing.
-                if [[ -z "${2:-}" ]] || ! printf '%s\n' "$kinds" | grep -Fxq -- "$2"; then
+                if [[ -z "${2:-}" ]] || ! grep -Fxq -- "$2" <<< "$kinds"; then
                     echo "--skip needs a kind, one of: $(printf '%s' "$kinds" | tr '\n' ' ')"
                     exit 1
                 fi
