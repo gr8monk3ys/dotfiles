@@ -35,14 +35,6 @@ teardown() {
     assert_output --partial "Backup completed successfully!"
 }
 
-@test "dotfiles-backup accepts --cleanup flag" {
-    mkdir -p "$TEST_TEMP_DIR/backups/20260101_000000"
-    run env HOME="$TEST_HOME" BACKUP_DIR="$TEST_TEMP_DIR/backups" \
-        PATH="/usr/bin:/bin:/usr/sbin:/sbin" \
-        bash bin/dotfiles-backup --cleanup
-    assert_success
-}
-
 @test "dotfiles-restore accepts --help flag" {
     run bin/dotfiles-restore --help
     assert_success
@@ -90,6 +82,21 @@ teardown() {
     done
 }
 
+# bin/README.md is an index that points at each script's --help rather than
+# repeating it, so every script must answer --help, and must do it without
+# acting: a script that ignored the flag would run for real here.
+@test "every bin script prints help for --help and exits 0" {
+    local script
+    for script in bin/*; do
+        [[ -f "$script" && "$script" != */README.md ]] || continue
+        run env HOME="$TEST_HOME" "$script" --help </dev/null
+        [[ "$status" -eq 0 && -n "$output" ]] || {
+            echo "no --help: $script (status $status)"
+            return 1
+        }
+    done
+}
+
 @test "no bin scripts have syntax errors" {
     for script in bin/*; do
         if [[ -f "$script" ]] && [[ "$script" != */README.md ]]; then
@@ -133,4 +140,122 @@ teardown() {
     run bin/dotfiles-why this-tool-does-not-exist
     assert_failure
     assert_output --partial "No manifest entry"
+}
+
+@test "dotfiles-backup completes when a single config file is present" {
+    mkdir -p "$TEST_TEMP_DIR/backups"
+    printf 'export TEST_BACKUP=1\n' > "$TEST_HOME/.zshrc"
+
+    run env HOME="$TEST_HOME" BACKUP_DIR="$TEST_TEMP_DIR/backups" \
+        PATH="/usr/bin:/bin:/usr/sbin:/sbin" \
+        bash bin/dotfiles-backup
+    assert_success
+    assert_output --partial "Backup completed successfully!"
+
+    local backup_path
+    backup_path="$(find "$TEST_TEMP_DIR/backups" -maxdepth 1 -mindepth 1 -type d | head -n 1)"
+    [[ -n "$backup_path" ]]
+    [[ -f "$backup_path/MANIFEST.txt" ]]
+    [[ -f "$backup_path/configs/.zshrc" ]]
+}
+
+@test "dotfiles-backup cleanup keeps the latest five backups" {
+    mkdir -p \
+        "$TEST_TEMP_DIR/backups/20260101_000000" \
+        "$TEST_TEMP_DIR/backups/20260102_000000" \
+        "$TEST_TEMP_DIR/backups/20260103_000000" \
+        "$TEST_TEMP_DIR/backups/20260104_000000" \
+        "$TEST_TEMP_DIR/backups/20260105_000000" \
+        "$TEST_TEMP_DIR/backups/20260106_000000"
+
+    run env HOME="$TEST_HOME" BACKUP_DIR="$TEST_TEMP_DIR/backups" \
+        PATH="/usr/bin:/bin:/usr/sbin:/sbin" \
+        bash bin/dotfiles-backup --cleanup
+    assert_success
+
+    local backup_count
+    backup_count="$(find "$TEST_TEMP_DIR/backups" -maxdepth 1 -mindepth 1 -type d -name '20*' | wc -l | tr -d '[:space:]')"
+    [[ "$backup_count" -eq 5 ]]
+}
+
+# Regression: `dotfiles-why` with no args launched fzf without a TTY and hung.
+@test "dotfiles-why without a terminal prints usage and exits 1" {
+    run bash -c 'bin/dotfiles-why </dev/null'
+    assert_failure
+    assert_output --partial "Usage:"
+}
+
+@test "scripts and tests that run on macOS use no bash 4 builtins (macOS ships bash 3.2)" {
+	# The pattern is split so this test's own source does not match it.
+	run bash -c "git grep -nE '\\b(map)file\\b|\\b(read)array\\b|declare -[a-zA-Z]*A' \
+		-- bin test install.sh | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#'"
+	[[ -z "$output" ]] || {
+		echo "bash 4 builtin found; macOS runs these under bash 3.2. Fill arrays with"
+		echo "  while IFS= read -r x; do arr+=(\"\$x\"); done < <(producer)"
+		echo "and replace associative arrays with parallel arrays or awk:"
+		echo "$output"
+		return 1
+	}
+}
+
+# Prints file:line for every pipe into a quiet grep (grep, egrep or fgrep with
+# -q, --quiet or --silent anywhere among its arguments). Lines continued with a
+# trailing `|` or `\` are joined first; comment lines and `||` are not pipes.
+find_pipes_into_quiet_grep() {
+	awk '
+		FNR == 1 { buf = "" }
+		/^[[:space:]]*#/ { next }
+		{
+			if (buf == "") start = FNR
+			buf = buf " " $0
+			if ($0 ~ /(\||\\)[[:space:]]*$/) next
+			if (buf ~ /(^|[^|])\|[[:space:]\\]*[ef]?grep([[:space:]]+[^|;&)[:space:]]+)*[[:space:]]+(-[A-Za-z]*q[A-Za-z]*|--quiet|--silent)([[:space:];&|)]|$)/)
+				print FILENAME ":" start
+			buf = ""
+		}
+	' "$@"
+}
+
+@test "the pipe-into-grep -q guard catches every form and spares the safe ones" {
+	local p='|' f="$BATS_TEST_TMPDIR/sample.sh"
+	printf '%s\n' \
+		"echo a $p grep -q a" \
+		"echo a $p grep -Fxq -- a" \
+		"echo a $p grep --quiet a" \
+		"echo a $p grep -F -e a -q" \
+		"echo a $p egrep -q a" \
+		"echo a $p" \
+		"	grep -q a" \
+		"echo a \\" \
+		"	$p fgrep --silent a" \
+		>"$f"
+	run find_pipes_into_quiet_grep "$f"
+	assert_output "$(printf '%s\n' "$f":{1,2,3,4,5,6,8})"
+
+	printf '%s\n' \
+		'grep -Fxq -- a <<< "$list"' \
+		"[[ \$(echo a $p grep -c a) -eq 1 ]]" \
+		"false $p$p grep -q a f" \
+		"# echo a $p grep -q a" \
+		"echo a $p grep -v q" \
+		>"$f"
+	run find_pipes_into_quiet_grep "$f"
+	assert_output ""
+}
+
+@test "no command is piped into grep -q (SIGPIPE + pipefail makes a match read as a miss)" {
+	# grep -q exits on the first match; a producer still writing gets
+	# SIGPIPE, and under `set -o pipefail` the pipeline then fails. It only
+	# bites when timing goes the wrong way, so it shows up as a flaky test.
+	# Scoped to the trees that run under pipefail; plain-sh files have neither
+	# pipefail nor here-strings.
+	local f files=()
+	while IFS= read -r f; do files+=("$f"); done < <(git grep -lI '' -- bin omarchy test install.sh)
+	run find_pipes_into_quiet_grep "${files[@]}"
+	[[ -z "$output" ]] || {
+		echo "Pipe into grep -q found. Feed grep a here-string or a file instead:"
+		echo "  grep -Fxq -- \"\$x\" <<< \"\$list\"    or    grep -q pat <<< \"\$(producer)\""
+		echo "$output"
+		return 1
+	}
 }

@@ -1,65 +1,25 @@
-# eza Configuration
+# eza
 
-Modern `ls` replacement with Git integration and icons.
+The `ls` replacement: `ls`, `l`, `ll` and `lt` are eza with icons, Git
+status and directories first when eza is installed, and plain `ls` when it
+is not (`.config/zsh/aliases.zsh`).
 
-## Theme
+## Colours
 
-The active Rice's (ADR 0003). `rices/<rice>/theme.yml` is rendered per rice
-by `bin/rice-themes` from `.config/palette/templates/eza-theme.yml`, and the
-shell points `EZA_CONFIG_DIR` at the rice's directory
+The active rice's (ADR 0003), in two places, both rendered per rice by
+`bin/rice-themes`: `EZA_COLORS` in `.config/zsh/rices/<rice>.zsh`, and
+`rices/<rice>/theme.yml`, which the shell finds through `EZA_CONFIG_DIR`
 (`.config/zsh/rice.zsh`). `theme.yml` here links to danse's, the fallback
-outside such a shell. Directories take the rice's blue, executables and new
-files its green (Field Notebook: the pen), deletions its red.
+outside such a shell. Edit the templates under `.config/palette/templates/`,
+not these files.
 
-## Usage
+## Gotchas
 
-```bash
-# Basic listing with icons
-eza --icons
-
-# Long format with git status
-eza -la --icons --git
-
-# Tree view
-eza --tree --icons -L 2
-```
-
-## Aliases
-
-These aliases are configured in `~/.config/zsh/aliases.zsh`:
-
-```bash
-alias ls='eza --icons --group-directories-first'
-alias ll='eza -la --icons --git --group-directories-first'
-alias lt='eza --tree --icons --git -L 2'
-```
-
-## Installation
-
-```bash
-brew install eza
-```
-
-## Resources
-
-- [eza GitHub](https://github.com/eza-community/eza)
-- [eza Themes](https://github.com/eza-community/eza-themes)
-
-## theme.yml is inert on Homebrew builds
-
-`theme.yml` requires a build feature Homebrew's bottle does not enable. This
-machine's eza reports:
-
-```
-v0.23.5 [+git]
-```
-
-`git` is the only feature compiled in. eza silently ignores `theme.yml` —
-malformed YAML included, which is how to check: if a deliberately broken
-`theme.yml` produces no error, theme support is absent.
-
-Arch's build (also `v0.23.5 [+git]`) ignores it too. `EZA_COLORS` is what
-these builds honour, so the same theme is rendered there as well, into
-`.config/zsh/rices/<rice>.zsh`. `theme.yml` is kept because it is the
-upstream format and will work on a build with the feature enabled; both come
-from templates, so edit `.config/palette/templates/` and render.
+- **`theme.yml` is inert on Homebrew's eza.** The bottle is built without
+  theme support (`eza --version` lists only `[+git]`), and eza then ignores
+  `theme.yml` silently, malformed YAML included. `EZA_COLORS` is what that
+  build honours, so it is the one that applies on macOS (Arch's build
+  ignores `theme.yml` too); `theme.yml` stays for builds that read it. `test_shell_boot.bats` asserts a booted shell's
+  eza really colours directories from the palette.
+- `EZA_COLORS` is set by the rice's zsh file, so eza run outside a zsh that
+  read it is uncoloured.

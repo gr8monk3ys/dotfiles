@@ -9,6 +9,13 @@
 # checks, refuses a head with none, and merges that exact head commit.
 set -euo pipefail
 
+case "${1:-}" in
+    -h | --help)
+        sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+        exit 0
+        ;;
+esac
+
 die() { printf 'gh-merge-green: %s\n' "$*" >&2; exit 1; }
 
 [[ $# -ge 1 && $1 != -* ]] || die "usage: gh-merge-green <pr> [-R owner/repo] [merge flags...]"

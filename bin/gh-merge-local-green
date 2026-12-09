@@ -12,6 +12,13 @@
 # same repo is therefore checked against the base the first one left behind.
 set -euo pipefail
 
+case "${1:-}" in
+    -h | --help)
+        sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+        exit 0
+        ;;
+esac
+
 die() { printf 'gh-merge-local-green: %s\n' "$*" >&2; exit 1; }
 usage="usage: gh-merge-local-green <pr> -R owner/repo [-C clone] [--admin] -- <check command...>"
 
