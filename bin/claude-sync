@@ -52,7 +52,8 @@ readonly MARKETPLACES='claude-plugins-official	anthropics/claude-plugins-officia
 impeccable	pbakaus/impeccable
 agent-browser	vercel-labs/agent-browser
 godot-claude-skills	alexmeckes/godot-claude-skills
-claude-hud	jarrodwatts/claude-hud'
+claude-hud	jarrodwatts/claude-hud
+lorenzos-claude-code	gr8monk3ys/skills'
 
 # plugin@marketplace, user scope.
 readonly PLUGINS='chrome-devtools-mcp@claude-plugins-official
@@ -60,7 +61,9 @@ claude-hud@claude-hud
 claude-md-management@claude-plugins-official
 commit-commands@claude-plugins-official
 context7@claude-plugins-official
+founder-skill@lorenzos-claude-code
 github@claude-plugins-official
+i-have-adhd@lorenzos-claude-code
 impeccable@impeccable
 pr-review-toolkit@claude-plugins-official
 pyright-lsp@claude-plugins-official

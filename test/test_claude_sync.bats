@@ -50,7 +50,7 @@ teardown() {
 }
 
 everything_present() {
-    jq -n '[{name:"claude-plugins-official"},{name:"impeccable"},{name:"agent-browser"},{name:"godot-claude-skills"},{name:"claude-hud"}]' \
+    jq -n '[{name:"claude-plugins-official"},{name:"impeccable"},{name:"agent-browser"},{name:"godot-claude-skills"},{name:"claude-hud"},{name:"lorenzos-claude-code"}]' \
         > "$STUB_STATE/marketplaces.json"
     sed -n '/^readonly PLUGINS=/,/'"'"'$/p' "$SYNC" | sed "s/^readonly PLUGINS='//; s/'\$//" |
         jq -R '{id: .}' | jq -s . > "$STUB_STATE/plugins.json"
@@ -90,6 +90,9 @@ hook_says() {
     assert_success
     grep -qx 'plugin marketplace add pbakaus/impeccable' "$CLAUDE_LOG"
     grep -qx 'plugin install superpowers@claude-plugins-official --scope user' "$CLAUDE_LOG"
+    grep -qx 'plugin marketplace add gr8monk3ys/skills' "$CLAUDE_LOG"
+    grep -qx 'plugin install founder-skill@lorenzos-claude-code --scope user' "$CLAUDE_LOG"
+    grep -qx 'plugin install i-have-adhd@lorenzos-claude-code --scope user' "$CLAUDE_LOG"
     grep -qx 'mcp add --scope user blender -e DISABLE_TELEMETRY=true -- uvx --python 3.13 mcp-for-blender' "$CLAUDE_LOG"
     grep -qx "mcp add --scope user gimp -- uv run --python 3.13 --directory $GIMP_MCP_DIR gimp_mcp_server.py" "$CLAUDE_LOG"
     grep -qx 'mcp add --scope user discord --transport http http://127.0.0.1:8085/mcp' "$CLAUDE_LOG"
