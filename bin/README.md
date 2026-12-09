@@ -103,7 +103,7 @@ complete it — because it is the one thing on the machine nothing else can
 reproduce. `dotfiles-doctor` is a reporter over `--status` and carries no
 detection of its own.
 
-### [link](link)
+### [bin/link](link)
 
 The front door to `dotfiles-link`: `link` (or `link dry-run`) previews,
 `link apply` links (`make link`), `link undo` reverses it (`make unlink`).
