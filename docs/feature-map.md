@@ -29,7 +29,7 @@ in [`test/allowlist/feature-map-internal.txt`](../test/allowlist/feature-map-int
 | Health check | `bin/dotfiles-doctor` | `make doctor` | ends with a `Summary` of issues and warnings; exits non-zero when an issue is found (`bin/dotfiles-doctor` exits 1) |
 | Check that tools read their linked configs | `bin/validate-config-live` | `make verify-config-live`, after `make link` | one `ok`, `skip` or `fail` row per tool; exits non-zero on any `fail` (a throwaway `HOME` without shell setup or plugins has some) |
 | List the make targets | `Makefile` | `make help` | prints `Available Commands` and the targets by group |
-| Ask why a tool is installed | `bin/dotfiles-why` | `bin/dotfiles-why git` | prints the `docs/TOOLS.md` entry for git |
+| Ask why a tool is installed | `bin/dotfiles-why` | `bin/dotfiles-why git` | prints the rationale on git's manifest line |
 | Isolated worktree per task | `bin/dotfiles-worktree` | `make worktree-add name=<task> [base=<branch>]`, `make worktree-list`, `make worktree-remove name=<task>`, `make worktree-prune` | `bin/dotfiles-worktree list` prints `path sha [branch]` per worktree |
 | Back up current configs | `bin/dotfiles-backup` | `make backup`, `make backup-compress`, `make backup-cleanup` (directly: `bin/dotfiles-backup -c`, `-C`) | writes `~/dotfiles-backup/<timestamp>`; compress adds a `.tar.gz`, cleanup keeps the latest 5 |
 | Restore a backup | `bin/dotfiles-restore` | `make restore [backup=/path]` | `bin/dotfiles-restore --dry-run` lists `Would restore` lines; with no backup it exits 1 and prints nothing |
@@ -47,12 +47,11 @@ in [`test/allowlist/feature-map-internal.txt`](../test/allowlist/feature-map-int
 | Desktop wallpaper | `bin/wallpaper` | `bin/wallpaper` | `bin/wallpaper --help` (not run beyond help: it downloads a scan and sets the background) |
 | Merge a green PR | `bin/gh-merge-green`, `bin/gh-merge-local-green` | `bin/gh-merge-green <pr>`, `bin/gh-merge-local-green <pr> -R owner/repo -- <check>` | each prints its usage line with no arguments (merging not run) |
 | Alias check | `bin/check-alias-references` | `bin/check-alias-references` | `all aliases resolve` |
-| Tool catalog check | `bin/validate-tool-docs` | `make verify-tool-docs` | `Tool catalog is in sync with install manifests.` |
-| Doctor tool list check | `bin/validate-doctor-tools` | `make verify-doctor-tools` | `dotfiles-doctor tool lists are in sync with install manifests.` |
 | Markdown link check | `bin/validate-doc-links` | `make verify-doc-links` | `Markdown links are valid.` |
 | Verification report | `bin/ci-summary` | `bin/ci-summary --log <verify.log>` | writes a Markdown report of that run to stdout |
 | Everything CI checks | `Makefile` | `make verify` (`SKIP_DOCKER=1`, `SKIP_LINTERS=1`) | exits non-zero if any part fails |
-| One part of the checks | `Makefile` | `make verify-shell`, `make verify-shellcheck`, `make verify-markdown`, `make verify-shell-surface`, `make verify-stale-refs`, `make verify-tests`, `make verify-docker` | each exits 0 when it passes; a missing linter or Docker is reported as skipped |
+| The static checks only (what CI's Lint job runs) | `Makefile` | `make lint` | exits non-zero if a linter or validator fails; under `CI=true` a missing linter fails too |
+| One part of the checks | `Makefile` | `make verify-shellcheck`, `make verify-markdown`, `make verify-stale-refs`, `make verify-doc-links`, `make verify-tests`, `make verify-docker` | each exits 0 when it passes; a missing linter or Docker is reported as skipped |
 | Quick pre-push checks | `Makefile` | `make daily` | ends `Daily checks passed` |
 | Test suites | `test/` | `make test`, `make test-docker`, `make test-docker-arch`, `make test-docker-interactive` | BATS summary (container targets not run) |
 | Install the test dependencies | `Makefile` | `make test-setup` | prints `bats already installed` when it is (installing not run) |

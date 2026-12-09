@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fast gate that Claude Code runs before a session can finish: `make verify`
 # with SKIP_DOCKER=1 (shell syntax, shellcheck, markdownlint, shell-surface
-# tests, stale-ref grep, doc-link, tool-catalog and doctor-tool validators,
+# tests, stale-ref grep, doc-link, tool-catalog validator,
 # BATS), the same command CI runs. The full check before a PR is still
 # `make verify`, which adds the Docker fresh-install tests.
 set -euo pipefail

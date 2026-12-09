@@ -13,6 +13,7 @@ Unified platform detection utility (replaces individual is-* scripts).
 ```bash
 # Detect OS
 platform detect              # Output: macos, arch, linux, or unknown
+platform describe            # For reports: "macOS 15.5", the distro's PRETTY_NAME
 
 # Detect architecture
 platform arch                # Output: arm64, x86_64, or unknown
@@ -57,20 +58,27 @@ Comprehensive health check for your dotfiles installation.
 
 ```bash
 dotfiles-doctor [--verbose]
+dotfiles-doctor --only sync      # one vocabulary: platform sync link manager tool shell local perms
+dotfiles-doctor --states         # the state table: vocabulary, state, severity
 # or
 make doctor
 ```
 
 **Checks:**
 
-- System information
-- Dotfiles repository status
-- Symlink integrity
-- Package managers (Homebrew, npm, Cargo)
+- System information (via `platform describe`)
+- Checkout sync state (via `lib/git-sync.sh`)
+- Link state of every managed path (via `link-state`)
+- Package managers (Homebrew, npm, Cargo; pacman on Arch)
 - Core tools (git, zsh, nvim, stow)
 - Modern CLI tools (eza, bat, fd, rg, yazi, jj, etc.)
 - Shell configuration
+- Local configuration (via `dotfiles-init --status`)
 - File permissions
+
+Each section is a classifier emitting `state<TAB>subject<TAB>detail` rows; one
+table maps each state to pass, info, warn, fail or skip. Exits 1 on any fail.
+See [GLOSSARY.md](../GLOSSARY.md) § Reporter.
 
 ### [dotfiles-init](dotfiles-init)
 
@@ -136,12 +144,14 @@ run and stops `--apply` before anything is stowed.
 
 ### [dotfiles-update](dotfiles-update)
 
-Update all packages and configurations.
+Update all packages and configurations: the repository (fast-forward only;
+a dirty checkout skips this step and nothing else), then `install-kind update`
+for every manifest kind, then zinit and Neovim plugins.
 
 **Usage:**
 
 ```bash
-dotfiles-update [--skip-brew] [--skip-npm] [--skip-cargo]
+dotfiles-update [--skip <kind>]...   # e.g. --skip pacman; SKIP_KINDS works too
 # or
 make update
 ```
@@ -238,7 +248,7 @@ Aliases inside `if command -v X &> /dev/null; then ... fi` blocks are exempt
 ```bash
 check-alias-references  # Validate all unconditional aliases
 # or
-make verify-shell-surface
+bats test/test_shell_surface.bats
 ```
 
 **On failure:** Prints the offending alias's file:line, the unresolved command, and
@@ -261,31 +271,19 @@ validate-doc-links /path    # Validate from specific repo path
 make verify-doc-links
 ```
 
-### [validate-tool-docs](validate-tool-docs)
-
-Keeps [docs/TOOLS.md](../docs/TOOLS.md) in sync with the install manifests:
-every package needs a catalog entry, and every entry must still be installed
-by a manifest (entries under "Not installed by manifests" are exempt).
-
-**Usage:**
-
-```bash
-validate-tool-docs          # Validate from current directory
-# or
-make verify-tool-docs
-```
-
 ### [dotfiles-why](dotfiles-why)
 
-Explains why a tool is part of these dotfiles, backed by
-[docs/TOOLS.md](../docs/TOOLS.md).
+Explains why a tool is part of these dotfiles, from the rationale on its
+manifest line ([install/README.md](../install/README.md) § Entry format), read
+through `manifest describe`.
 
 **Usage:**
 
 ```bash
 dotfiles-why                # fzf browser with entry preview
-dotfiles-why ripgrep        # print one tool's entry
-dotfiles-why --list         # list all documented tools
+dotfiles-why ripgrep        # print one package's rationale
+dotfiles-why rg             # the same, found by the command it provides
+dotfiles-why --list         # list every package
 ```
 
 ### [gh-merge-green](gh-merge-green)
@@ -416,9 +414,11 @@ esac
 ### [manifest](manifest)
 
 The single reader of the `install/` package manifests. Every consumer that
-needs to know what this system installs asks here: the Makefile installer
-targets, `validate-tool-docs`, `check-alias-references` and
-`test/test_packages.bats`. Replaced five separate parsers that disagreed
+needs to know what this system installs asks here: `install-kind`,
+`dotfiles-why`, `dotfiles-doctor`, `check-alias-references` and
+`test/test_packages.bats`. Also parses each entry's rationale and `cmd=` /
+`tier=` metadata ([install/README.md](../install/README.md) § Entry format):
+`manifest entries`, `manifest describe <name|cmd>`, `manifest tier <tier>`. Replaced five separate parsers that disagreed
 about tap-qualified names and which manifests to read.
 
 ```bash
@@ -452,21 +452,27 @@ from what the checkout ships; doctor previously carried a hand-written list of
 
 ### [install-kind](install-kind)
 
-Installs one manifest **kind**. How a kind installs — which manifest, which
-command, whether to skip it, whether a failure is fatal — used to be
-re-derived in six Makefile targets, which is why the only way to test any of
-it was to grep `make -n` output.
+Installs, updates or records one manifest **kind**. How a kind installs —
+which manifest, which command, whether to skip it, whether a failure is
+fatal — used to be re-derived in six Makefile targets, how it updates again
+in `dotfiles-update`, and how it is recorded again in `dotfiles-backup`,
+each with its own skip flags.
 
 ```bash
 install-kind brew          # trust taps, then brew bundle the Brewfile
 install-kind code          # extensions, preferring codium over code
+install-kind update npm    # upgrade npm itself and every global package
+install-kind record rust ~/dotfiles-backup/20260922_120000   # cargo-installed.txt
 SKIP_KINDS="rust pacman" install-kind rust   # skipped
 STRICT_PACKAGES=1 install-kind npm           # a failure is fatal
 ```
 
-The Makefile keeps every dependency edge between kinds — ordering is what
-make is genuinely deep at. A missing tool is not a failure: `install-kind
-rust` with no cargo warns and exits 0.
+`install` is the default verb, so `install-kind <kind>` is unchanged.
+`update` upgrades everything the kind's tool manages, not only manifest
+entries. `record` writes the files `lib/snapshot.sh` names, each stamped with
+the command that produced it. The Makefile keeps every dependency edge between kinds — ordering
+is what make is genuinely deep at. A missing tool is not a failure:
+`install-kind rust` with no cargo warns and exits 0.
 
 ### [firefox-user-js](firefox-user-js)
 
@@ -589,18 +595,6 @@ statically in `test_regressions.bats` instead.
 Not part of `make verify`: several probes read discovery variables that a
 login shell exports, and `make` does not run one. Use `make verify-config-live`.
 
-### [validate-doctor-tools](validate-doctor-tools)
-
-Fails when `dotfiles-doctor`'s probed tool lists and the `install/` manifests
-drift apart. Doctor probes _commands_ (`rg`); manifests list _packages_
-(`ripgrep`), so the mapping and the deliberate exemptions live in
-`test/allowlist/command-packages.txt`.
-
-Checks both directions: every probed command must resolve to a manifest
-package (directly, via the mapping, or as an explicit `-` exemption), and
-every mapping entry must still name a package that exists and a command
-doctor still probes. Run by `make verify-doctor-tools`.
-
 ### [ci-summary](ci-summary)
 
 Turns one `make verify` run into a Markdown report, which CI appends to the
@@ -612,13 +606,6 @@ report, and the seed every property test drew.
 BATS_REPORT_DIR=/tmp/r SKIP_DOCKER=1 make verify 2>&1 | tee /tmp/verify.log
 bin/ci-summary --log /tmp/verify.log --report /tmp/r
 ```
-
-## Compatibility Helpers
-
-### [pacman](pacman)
-
-Wrapper that invokes `/usr/bin/pacman`, using `sudo` automatically when needed.
-Helps non-root installations on Arch Linux.
 
 ## Adding New Scripts
 

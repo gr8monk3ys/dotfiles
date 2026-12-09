@@ -53,7 +53,7 @@ make
 
 [Omarchy](https://github.com/basecamp/omarchy) is Arch + Hyprland. `bin/platform detect`
 still says `arch` on it; `bin/platform is-omarchy` distinguishes it. The install
-path is `make arch`: `pacman -Syu` via `bin/pacman` (sudo wrapper), then
+path is `make arch`: `pacman -Syu` (through `sudo` unless already root), then
 `install/pacmanfile`, then `make link`. The Omarchy half of the rice (theme,
 Hyprland, bar, plugins, zsh in Ghostty) is a separate, dry-run-first step:
 `make omarchy` (see [`omarchy/README.md`](omarchy/README.md)).
@@ -130,8 +130,11 @@ reports the login shell. The terminal is chosen in
 re-install). Nothing in it conflicts with an Omarchy package.
 
 **Updating.** `omarchy update` (Omarchy and system packages) is separate from
-`make update`, which knows nothing about Omarchy. Run both. Do not run
-`omarchy plugin update` on the pinned plugins; see `omarchy/README.md`.
+`make update`, which knows nothing about Omarchy. `make update` runs
+`pacman -Syu` too, as the pacman kind's update, but without Omarchy's own
+steps; on Omarchy run `omarchy update`, then `make update SKIP_KINDS=pacman`.
+Do not run `omarchy plugin update` on the pinned plugins; see
+`omarchy/README.md`.
 
 ### Fresh-laptop checklist
 
@@ -166,11 +169,11 @@ Commands you re-run routinely.
 | `make link-dry-run` | Preview those changes without applying (`bin/dotfiles-link`). |
 | `make init` | Create the git-ignored identity files (git, jj). Safe to re-run; never overwrites. |
 | `make doctor` | Comprehensive health check (symlinks, package managers, shell config, local config, tool presence). |
-| `make update` | Update all packages (Homebrew, npm, Cargo, Zinit plugins). |
+| `make update` | Update every manifest kind (Homebrew, casks, npm, Cargo, pacman, editor extensions), then Zinit and Neovim plugins. |
 | `make backup` | Snapshot configs + package lists. `backup-compress` / `backup-cleanup` variants exist. |
 | `make bench-shell` | Benchmark interactive zsh startup against a budget (default 900ms). |
-| `make daily` | Fast pre-push check: shell syntax + doc links + tests. |
-| `make verify` | Full repo verification: shell syntax + stale-ref check + doc links + tests. |
+| `make daily` | Fast pre-push check: doc links + tests. |
+| `make verify` | Full repo verification: linters + validators + tests + containers. |
 | `make clean` | Remove broken symlinks in `~/.config/`. |
 | `make omarchy [apply=1]` | Omarchy only: install the Omarchy rice (the Rice module picks it; Field Notebook by default) and the desktop settings (`omarchy/setup.sh`). Dry run unless `apply=1`. |
 | `make hermes-offline [apply=1]` | Point Hermes Agent at the local Ollama (`docs/hermes.md`). Dry run unless `apply=1`. |
@@ -179,21 +182,18 @@ Commands you re-run routinely.
 | `make help` | List every target with its one-line description. |
 
 `make <target>` wraps the matching `bin/dotfiles-*` script, which also runs standalone
-(`dotfiles-doctor --verbose`, `dotfiles-update --skip-brew`, `dotfiles-restore --dry-run`).
+(`dotfiles-doctor --verbose`, `dotfiles-update --skip brew`, `dotfiles-restore --dry-run`).
 See `bin/README.md` for flags.
 
 ### Testing and verification
 
 | Command | What it does |
 | --- | --- |
-| `make test-setup` | Install BATS if missing. |
+| `make test-setup` | Install the suite's prerequisites: bats, bats-support, bats-assert, zsh, stow, jq. |
 | `make test` | Run the BATS suite (`test/test_*.bats`). |
-| `make verify-shell` | Syntax-check zsh/bash files. |
-| `make verify-shell-surface` | Source `.zshenv`/aliases/functions and check every alias resolves. |
 | `make verify-stale-refs` | Grep for strings left over from past migrations. |
 | `make verify-doc-links` | Validate local Markdown links (`bin/validate-doc-links`). |
-| `make verify-tool-docs` | Check `docs/TOOLS.md` against the install manifests (`bin/validate-tool-docs`). |
-| `make test-docker` / `make test-docker-arch` | Run the install in an Ubuntu / Arch container. `make verify` runs both; `SKIP_DOCKER=1` skips both, `SKIP_ARCH_DOCKER=1` only the Arch one. |
+| `make test-docker` / `make test-docker-arch` | Build `test/Dockerfile` on Ubuntu / Arch and run that platform's real `make` (on Arch, `make arch` with the whole pacmanfile), then the suite and doctor. `make verify` runs both; `SKIP_DOCKER=1` skips both, `SKIP_ARCH_DOCKER=1` only the Arch one. |
 
 ### Package-level targets
 
@@ -318,11 +318,11 @@ Set `~/.machine_type` to `personal`, `work`, or `server`. On shell startup, `.co
 Top-level directories, one sentence each.
 
 - **`.config/`** — XDG-compliant app configs (26 directories). Managed by Stow. Each has its own README.
-- **`bin/`** — Helper scripts: platform detection, `dotfiles-doctor/link/update/backup/restore/bench-shell/worktree/sync/why`, and the validators `validate-doc-links`, `validate-tool-docs`, `check-alias-references`. See `bin/README.md`.
+- **`bin/`** — Helper scripts: platform detection, `dotfiles-doctor/link/update/backup/restore/bench-shell/worktree/sync/why`, and the validators `validate-doc-links`, `check-alias-references`. See `bin/README.md`.
 - **`install/`** — Package manifests: `Brewfile`, `Caskfile`, `npmfile`, `Rustfile`, `pacmanfile`, `Codefile` (VSCodium extensions), `duti` (macOS file associations).
 - **`test/`** — BATS test suite. Run with `make test`. Pattern: `test_*.bats`, helpers in `test_helper/`.
-- **`.github/`** — `workflows/ci.yml` (shellcheck, markdownlint, validators, BATS on macOS and Ubuntu, the curl installer on Ubuntu) and `dependabot.yml`. `make verify` before pushing is still the local gate. `.pre-commit-config.yaml` is available for local hooks (`pre-commit install`).
-- **`docs/`** — `TOOLS.md` (the tool catalog).
+- **`.github/`** — `workflows/ci.yml` (`make lint`, BATS on macOS and Ubuntu, the Ubuntu and full-install Arch containers, the curl installer, a macOS fresh install) and `dependabot.yml`. `make verify` before pushing is still the local gate.
+- **`docs/`** — `hermes.md`, `feature-map.md`, ADRs (`adr/`) and `agents/`: notes the engineering skills read.
 - **`omarchy/`** — The Omarchy 4.x layer: the Field Notebook and Monochrome 43 rices (theme, Hyprland module, packages, session scripts), pinned shell plugins, bar layout, idle timeouts, theme hooks, and `setup.sh` (`make omarchy`). Not stowed.
 - **`spicetify/`** — Monochrome 43 Spotify theme, linked into Spicetify by hand (see its README). Not stowed.
 
@@ -401,7 +401,7 @@ The validator (`bin/validate-doc-links`) reports the file + line of each bad lin
 
 `make verify-stale-refs` scans for strings left over from past migrations (old theme names, removed file paths, typos). When it fires, grep for the reported pattern and either update or remove it.
 
-### `verify-shell-surface` fails with "alias references unresolved command"
+### Alias check fails with "alias references unresolved command"
 
 The alias references a command that is not a shell builtin, not in any install manifest, and not in `test/allowlist/system-tools.txt`. The error output names the offending alias's file:line and the unresolved command. Pick one fix:
 
@@ -422,7 +422,6 @@ Style, testing, and PR rules. `CLAUDE.md` points here.
 - `.config/<app>/` — one directory per tool; keep tool-specific changes inside it.
 - `bin/` — portable helper scripts, kebab-case names (`dotfiles-update`).
 - `install/` — package manifests. `test/` — BATS tests (`test_*.bats`, helpers in `test_helper/`).
-- `docs/` — `TOOLS.md` (tool catalog).
 
 ### Style
 
@@ -436,10 +435,10 @@ sourced on macOS (see `file_mode` in `bin/dotfiles-doctor` for the `stat` split)
 Add or update a test whenever behavior changes; regression guards live in
 `test/test_regressions.bats`. Iterate with targeted runs
 (`bats test/test_regressions.bats -f "theme consistency"`), then `make test`.
-`make verify-shell-surface` parses and sources `.zshenv`, `aliases.zsh`, and
-`functions.zsh`, asserts a sentinel alias per conditional block, and runs
+`test/test_shell_surface.bats` parses and sources `.zshenv` and every file
+`.zshrc` sources, asserts a sentinel alias per conditional block, and runs
 `bin/check-alias-references` so every unconditional alias resolves to a known command
-(fixes are under [Troubleshooting](#verify-shell-surface-fails-with-alias-references-unresolved-command)).
+(fixes are under [Troubleshooting](#alias-check-fails-with-alias-references-unresolved-command)).
 
 ### Commits and pull requests
 
@@ -459,9 +458,10 @@ its role (primary / backup / specialized), non-obvious choices (keybindings,
 overrides, themes), and a link to upstream. Required for new configs, in the same
 commit as the config.
 
-### Tool catalog
+### Package rationale
 
-Every package in the install manifests has an entry in [docs/TOOLS.md](docs/TOOLS.md)
-saying why it is in the stack. `bin/validate-tool-docs` (part of `make verify`)
-enforces this both ways — undocumented packages and stale entries fail. Update the
-catalog in the commit that adds or removes a package. Browse it with `dotfiles-why`.
+Every package in the install manifests says why it is in the stack, in the
+comment on its own line ([install/README.md](install/README.md) § Entry format).
+`test_packages.bats` (part of `make verify`) fails on a package without one, so
+the rationale is written in the same edit that adds the package, and goes when
+the line goes. Browse it with `dotfiles-why`.
