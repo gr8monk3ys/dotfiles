@@ -13,15 +13,17 @@ setup() {
     GH_LOG="$TEST_TEMP_DIR/gh.log"
     N_CHECKS=2
     WATCH_RC=0
-    export GH_LOG N_CHECKS WATCH_RC SHA
+    CHILDREN=""
+    export GH_LOG N_CHECKS WATCH_RC SHA CHILDREN
     mkdir -p "$STUB_BIN"
     cat > "$STUB_BIN/gh" <<'STUB'
 #!/usr/bin/env bash
 case "$1 $2 $*" in
-    "pr view"*) echo "$SHA" ;;
+    "pr view"*) echo "$SHA feat/a main" ;;
+    "pr list"*"--base feat/a"*) [ -n "$CHILDREN" ] && printf '%s\n' $CHILDREN ;;
     "pr checks"*--json*) echo "$N_CHECKS" ;;
     "pr checks"*--watch*) exit "$WATCH_RC" ;;
-    "pr merge"*) printf '%s\n' "$*" >> "$GH_LOG" ;;
+    "pr merge"*|"pr edit"*) printf '%s\n' "$*" >> "$GH_LOG" ;;
 esac
 STUB
     chmod +x "$STUB_BIN/gh"
@@ -34,6 +36,20 @@ teardown() { cleanup_test_env; }
     run "$GMG" 7 -R o/r
     [ "$status" -eq 0 ]
     [ "$(cat "$GH_LOG")" = "pr merge 7 -R o/r --match-head-commit $SHA --squash --delete-branch" ]
+}
+
+@test "retargets PRs stacked on this branch before deleting it" {
+    CHILDREN="8 9" run "$GMG" 7 -R o/r
+    [ "$status" -eq 0 ]
+    [ "$(cat "$GH_LOG")" = "pr edit 8 -R o/r --base main
+pr edit 9 -R o/r --base main
+pr merge 7 -R o/r --match-head-commit $SHA --squash --delete-branch" ]
+}
+
+@test "leaves stacked PRs alone when the branch is kept" {
+    CHILDREN="8" run "$GMG" 7 --squash
+    [ "$status" -eq 0 ]
+    [ "$(cat "$GH_LOG")" = "pr merge 7 --match-head-commit $SHA --squash" ]
 }
 
 @test "refuses a head with no checks" {
