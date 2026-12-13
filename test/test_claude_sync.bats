@@ -65,6 +65,20 @@ hook_says() {
         bash -c "$(jq -r '.PreToolUse[0].hooks[0].command' "$HOOKS")"
 }
 
+# Run the tracked pace-gate hook on <input> (default: a plain Agent call), with
+# the fleet's last reading at <used> (0-1) and <left> seconds to the weekly reset.
+pace_gate_says() {
+    local used="$1" left="$2" input="${3:-}"
+    [[ -n "$input" ]] || input='{"tool_name":"Agent","tool_input":{}}'
+    mkdir -p "$TEST_TEMP_DIR/fleet"
+    jq -n --argjson u "$used" --argjson l "$left" \
+        '{unifiedWindows: {seven_day: {utilization: $u, resetsAt: (now + $l)}}}' \
+        > "$TEST_TEMP_DIR/fleet/claude-usage.json"
+    FLEET_STATE="$TEST_TEMP_DIR/fleet" bash -c \
+        "$(jq -r '.PreToolUse[] | select(.matcher == "Agent|Task|Workflow") | .hooks[0].command' "$HOOKS")" \
+        <<< "$input"
+}
+
 @test "claude-sync --help prints usage" {
     run "$SYNC" --help
     assert_success
@@ -151,8 +165,9 @@ hook_says() {
     run jq -e --slurpfile want "$HOOKS" '
         .theme == "dark"
         and .hooks.Stop == [{hooks: [{type: "command", command: "echo stop"}]}]
-        and (.hooks.PreToolUse | length) == 2
+        and (.hooks.PreToolUse | length) == 3
         and .hooks.PreToolUse[1] == {matcher: "Edit", hooks: [{type: "command", command: "echo edit"}]}
+        and .hooks.PreToolUse[2] == $want[0].PreToolUse[1]
         and .hooks.PreToolUse[0] == {matcher: "Bash", hooks:
             ([{type: "command", command: "true"}] + $want[0].PreToolUse[0].hooks)}' "$settings"
     assert_success
@@ -208,4 +223,46 @@ hook_says() {
     # this file.
     run grep -nEi 'authorization|bearer|ghp_|github_pat_|api[_-]?key|--header' "$SYNC"
     assert_failure
+}
+
+@test "the pace gate denies fan-out exactly when weekly usage is ahead of pace" {
+    local used left want
+    for left in 600000 450000 300000 150000 3600; do
+        for used in 0.05 0.25 0.45 0.65 0.78 0.82 0.95; do
+            want=$(awk -v u="$used" -v l="$left" \
+                'BEGIN { print (u >= 0.8 || u > 1 - l / 604800 + 0.15) ? "deny" : "allow" }')
+            echo "used=$used left=$left want=$want"
+            run pace_gate_says "$used" "$left"
+            assert_success
+            if [[ "$want" == deny ]]; then
+                assert_output --partial '"permissionDecision":"deny"'
+            else
+                assert_output ""
+            fi
+        done
+    done
+}
+
+@test "the pace gate stands down for haiku, an old reading, no reading, and the override" {
+    run pace_gate_says 0.95 300000 '{"tool_name":"Agent","tool_input":{"model":"haiku"}}'
+    assert_success
+    assert_output ""
+
+    run pace_gate_says 0.95 300000 '{"tool_name":"Workflow","tool_input":{"script":"x"}}'
+    assert_output --partial '"permissionDecision":"deny"'
+
+    run pace_gate_says 1 -60
+    assert_success
+    assert_output ""
+
+    CLAUDE_PACE_GATE=off run pace_gate_says 0.95 300000
+    assert_success
+    assert_output ""
+
+    rm "$TEST_TEMP_DIR/fleet/claude-usage.json"
+    FLEET_STATE="$TEST_TEMP_DIR/fleet" run bash -c \
+        "$(jq -r '.PreToolUse[] | select(.matcher == "Agent|Task|Workflow") | .hooks[0].command' "$HOOKS")" \
+        <<< '{"tool_name":"Agent","tool_input":{}}'
+    assert_success
+    assert_output ""
 }
