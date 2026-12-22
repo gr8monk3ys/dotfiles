@@ -10,19 +10,19 @@
 -- soft shadow, and the site's own easing curve, cubic-bezier(0.22, 1, 0.36, 1).
 hl.config({
   general = {
-    gaps_in = 6,
-    gaps_out = { top = 8, right = 14, bottom = 14, left = 14 },
+    gaps_in = 10,
+    gaps_out = { top = 24, right = 28, bottom = 28, left = 24 },
     border_size = 2,
     resize_on_border = true,
   },
   decoration = {
-    rounding = 10,
-    dim_inactive = true,
-    dim_strength = 0.08,
-    blur = { enabled = true, size = 6, passes = 3, vibrancy = 0.18, noise = 0.02 },
-    shadow = { enabled = true, range = 18, render_power = 3, color = "rgba(0a0b0dcc)" },
+    rounding = 14,
+    shadow = { enabled = true, range = 30, render_power = 3, color = "rgba(0a0b0dcc)" },
   },
 })
+-- Omarchy's own frosted glass. Its Glassy bar and dock toggles load after this
+-- file and set the same blur, so the look is the same with them on or off.
+require("default.hypr.glass")()
 hl.curve("notebook", { type = "bezier", points = { {0.22, 1.0}, {0.36, 1.0} } })
 hl.animation({ leaf = "windows",    enabled = true, speed = 4, bezier = "notebook", style = "popin 96%" })
 hl.animation({ leaf = "windowsOut", enabled = true, speed = 3, bezier = "notebook", style = "popin 96%" })
@@ -52,7 +52,7 @@ local no_glass = table.concat({
 }, "|")
 -- Browsers stay a touch more solid so pages stay readable.
 o.window({ class = "negative:(" .. no_glass .. "|.*[Ff]irefox.*|zen|librewolf|.*[Cc]hrom(e|ium).*|[Bb]rave.*)", tag = "negative:terminal" },
-  { opacity = "0.93 0.87", tag = "+transparent-window" })
+  { opacity = "0.88 0.82", tag = "+transparent-window" })
 o.window({ class = "(.*[Ff]irefox.*|zen|librewolf|.*[Cc]hrom(e|ium).*|[Bb]rave.*)" },
   { opacity = "0.97 0.93", tag = "+transparent-window" })
 -- Anything fullscreen (a video, a game, a presentation) is fully solid.
@@ -67,7 +67,25 @@ o.window({ title = "Picture[- ]in[- ][Pp]icture" }, { opacity = "1.0 override 1.
 hl.workspace_rule({ workspace = "1", layout = "master" })
 hl.config({ master = { mfact = 0.56, new_status = "slave", new_on_top = false } })
 
-o.transparent_window("^org\\.fieldnotebook\\.(dash|music|gh)$", "0.94 0.9")
+-- fn-session gives these panes a see-through background, so the text itself
+-- stays at full strength.
+o.transparent_window("^org\\.fieldnotebook\\..*", "1.0 1.0")
+
+-- ── Gallery ──
+-- Workspace 9: small floating plates with the painting around them.
+-- Super+Ctrl+G opens it (fn-session --gallery).
+local function gallery(name, x, y, w, h)
+  o.window("^org\\.fieldnotebook\\.gallery\\." .. name .. "$",
+    { workspace = "9 silent", float = true, size = { w, h }, move = { x, y } })
+end
+gallery("dash", 150, 130, 900, 620)
+gallery("music", 1470, 800, 940, 510)
+gallery("shell", 1080, 250, 760, 420)
+-- Plates stay bare: Omarchy gives floating windows a titlebar when its plugin is loaded.
+if hl.plugin.hyprbars then
+  hl.window_rule({ match = { class = "^org\\.fieldnotebook\\.gallery\\..*" }, ["hyprbars:no_bar"] = true })
+end
+o.bind("SUPER + CTRL + G", "Gallery", os.getenv("HOME") .. "/.local/bin/fn-session --gallery")
 
 -- Give the shell and audio a moment, then open the panes. Re-run any time
 -- with `fn-session`; it only opens what is missing.

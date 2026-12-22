@@ -6,6 +6,7 @@
 #
 #   fn-session          open whatever is missing (safe to re-run)
 #   fn-session --music  only (re)start Spotify and resume playback
+#   fn-session --gallery  the floating showcase on workspace 9 (placed by hypr.lua)
 #
 # Panes are matched by class, so re-running never duplicates a window.
 set -u
@@ -31,7 +32,7 @@ open() {
   local extra=()
   while [[ $1 != -- ]]; do extra+=("$1"); shift; done; shift
   launch "$class" "$WS" ghostty --gtk-single-instance=false --class="$class" --title="$title" \
-    "${extra[@]}" -e "$@"
+    --background-opacity=0.55 --window-decoration=none --working-directory="$HOME" "${extra[@]}" -e "$@"
 }
 
 # launch <class> <workspace> <command...>: start an app unless a window of
@@ -73,11 +74,21 @@ start_music() {
 
 if [[ ${1:-} == --music ]]; then start_music; exit; fi
 
+if [[ ${1:-} == --gallery ]]; then
+  WS=9
+  hyprctl dispatch "hl.dsp.focus({ workspace = \"$WS\" })" >/dev/null 2>&1
+  open org.fieldnotebook.gallery.dash "field log" -- fn-dashboard
+  open org.fieldnotebook.gallery.music "now playing" -- fn-nowplaying
+  open org.fieldnotebook.gallery.shell "shell" --working-directory="$HOME/.dotfiles" \
+    -- zsh -lc 'eza --icons --group-directories-first; exec zsh -l'
+  exit
+fi
+
 # Land on the session workspace (default 1) so the layout builds where you are looking.
 hyprctl dispatch "hl.dsp.focus({ workspace = \"$WS\" })" >/dev/null 2>&1
 
 launch com.anthropic.Claude "$WS" claude-desktop
-open org.fieldnotebook.dash "field log" --font-size=10 \
+open org.fieldnotebook.dash "field log" \
   -- fn-dashboard
 open org.fieldnotebook.music "now playing" \
   -- fn-nowplaying

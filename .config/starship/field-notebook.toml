@@ -16,16 +16,16 @@ $python$character"""
 # user@host only over SSH or as root, matching p10k's lean context segment.
 [username]
 format = '[$user]($style)[@](fg:#767c87)'
-style_user = '#e3b25e'
+style_user = '#e8c56f'
 style_root = 'bold #e87c7c'
 
 [hostname]
 ssh_only = true
 format = '[$hostname]($style) '
-style = '#e3b25e'
+style = '#e8c56f'
 
 [directory]
-style = '#7aa0e6'
+style = '#93a0ee'
 truncation_length = 4
 truncate_to_repo = false
 
@@ -35,7 +35,7 @@ style = '#42a979'
 
 [git_status]
 format = '([$all_status$ahead_behind]($style) )'
-style = '#e3b25e'
+style = '#e8c56f'
 
 # Show duration of commands slower than 3s (p10k's default threshold).
 [cmd_duration]
@@ -53,5 +53,5 @@ detect_files = []
 detect_folders = []
 
 [character]
-success_symbol = '[❯](#b796c8)'
+success_symbol = '[❯](#e09cbd)'
 error_symbol = '[❯](#e87c7c)'

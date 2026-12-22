@@ -1,8 +1,8 @@
-# Field Notebook — lscaturchio.xyz at night. Night paper, one forest-green pen,
-# sand-quiet hairlines. Tokens from lscaturchio.xyz/DESIGN.md (night mode).
+# Field Notebook — lscaturchio.xyz at night. Night paper, the forest-green pen,
+# and pink, violet and gold from the Monet on the wall. Tokens from lscaturchio.xyz/DESIGN.md (night mode).
 mode = "dark"
 
-accent = "#42a979"              # forest-ink-dark: the one pen
+accent = "#42a979"              # forest-ink-dark: the pen
 selection = "#1c342c"           # pen at 22% over night: the site's text selection
 selection_background = "#1c342c"
 selection_foreground = "#fafafa"
@@ -18,22 +18,22 @@ dark_foreground = "#abb0ba"     # night-ink-muted
 light_foreground = "#d5d8de"
 bright_foreground = "#fafafa"   # night-ink
 
-# ANSI: site status colours softened for night paper so none shouts.
+# ANSI: site status colours, plus the water lilies' pink, violet and gold.
 red = "#e87c7c"                 # signal-error (dark)
 green = "#42a979"               # forest-ink-dark
-yellow = "#e3b25e"              # signal-warning, toned down
+yellow = "#e8c56f"              # lily gold
 orange = "#e08d55"
-blue = "#7aa0e6"                # signal-info, toned down
-magenta = "#b796c8"
+blue = "#93a0ee"                # pond violet
+magenta = "#e09cbd"             # lily pink
 cyan = "#5fb3a1"                # between moss and info
 brown = "#a07d5a"               # paper-warm at night
 
 bright_red = "#f09a9a"
 bright_green = "#5fc493"
-bright_yellow = "#efc883"
-bright_blue = "#9bb9ef"
-bright_magenta = "#ccb1da"
+bright_yellow = "#f3d892"
+bright_blue = "#b3bdf7"
+bright_magenta = "#f0bdd4"
 bright_cyan = "#83cbbb"
 
-hyprland_active_border = "rgba(42a979ee) rgba(397f5eee) 45deg"
+hyprland_active_border = "rgba(42a979ee) rgba(e09cbdee) 45deg"
 hyprland_inactive_border = "rgba(292c32aa)"

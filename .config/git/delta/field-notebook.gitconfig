@@ -12,5 +12,5 @@
 	line-numbers-minus-style = "#e87c7c"
 	line-numbers-plus-style = "#42a979"
 	line-numbers-zero-style = "#767c87"
-	hunk-header-decoration-style = "#7aa0e6 box"
-	file-style = "bold #7aa0e6"
+	hunk-header-decoration-style = "#93a0ee box"
+	file-style = "bold #93a0ee"

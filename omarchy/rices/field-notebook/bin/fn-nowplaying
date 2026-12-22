@@ -58,7 +58,7 @@ def load_theme():
         "fg": pick("foreground", "#eceef1"), "bright": pick("bright_foreground", "#fafafa"),
         "muted": pick("muted", "#767c87"), "accent": acc, "bg": bg,
         "track": mix(bg, pick("foreground", "#eceef1"), 0.18),
-        "low": mix(bg, acc, 0.45), "high": mix(acc, pick("bright_foreground", "#fafafa"), 0.65),
+        "low": pick("blue", "#93a0ee"), "mid": acc, "high": pick("magenta", "#e09cbd"),
     }
 
 
@@ -260,9 +260,9 @@ class Pane:
         for i in range(height):                      # i = 0 is the top row
             row = VIZ_TOP + i
             level_from_bottom = height - 1 - i
-            col = mix(t["low"], t["accent"], min(1, level_from_bottom / max(1, height * 0.55)))
+            col = mix(t["low"], t["mid"], min(1, level_from_bottom / max(1, height * 0.55)))
             if level_from_bottom > height * 0.55:
-                col = mix(t["accent"], t["high"], (level_from_bottom - height * 0.55) / max(1, height * 0.45))
+                col = mix(t["mid"], t["high"], (level_from_bottom - height * 0.55) / max(1, height * 0.45))
             line = []
             for v in bars:
                 eighths = v * height * 8 // 1000 - level_from_bottom * 8

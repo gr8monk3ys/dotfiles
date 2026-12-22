@@ -8,7 +8,7 @@ filetype:
   normal:
     foreground: "#eceef1"
   directory:
-    foreground: "#7aa0e6"
+    foreground: "#93a0ee"
     bold: true
   symlink:
     foreground: "#5fb3a1"
@@ -16,13 +16,13 @@ filetype:
     foreground: "#42a979"
     bold: true
   pipe:
-    foreground: "#e3b25e"
+    foreground: "#e8c56f"
   socket:
-    foreground: "#b796c8"
+    foreground: "#e09cbd"
   block_device:
-    foreground: "#e3b25e"
+    foreground: "#e8c56f"
   char_device:
-    foreground: "#e3b25e"
+    foreground: "#e8c56f"
   special:
     foreground: "#e08d55"
 
@@ -31,7 +31,7 @@ permissions:
   user_read:
     foreground: "#42a979"
   user_write:
-    foreground: "#e3b25e"
+    foreground: "#e8c56f"
   user_execute_file:
     foreground: "#e87c7c"
   user_execute_other:
@@ -39,19 +39,19 @@ permissions:
   group_read:
     foreground: "#42a979"
   group_write:
-    foreground: "#e3b25e"
+    foreground: "#e8c56f"
   group_execute:
     foreground: "#e87c7c"
   other_read:
     foreground: "#42a979"
   other_write:
-    foreground: "#e3b25e"
+    foreground: "#e8c56f"
   other_execute:
     foreground: "#e87c7c"
   special_user_file:
-    foreground: "#b796c8"
+    foreground: "#e09cbd"
   special_other:
-    foreground: "#b796c8"
+    foreground: "#e09cbd"
   attribute:
     foreground: "#767c87"
 
@@ -69,12 +69,12 @@ size:
 # Owners
 users:
   user_you:
-    foreground: "#e3b25e"
+    foreground: "#e8c56f"
     bold: true
   user_other:
     foreground: "#eceef1"
   group_yours:
-    foreground: "#b796c8"
+    foreground: "#e09cbd"
   group_other:
     foreground: "#767c87"
 
@@ -83,7 +83,7 @@ date:
   hour_old:
     foreground: "#42a979"
   day_old:
-    foreground: "#7aa0e6"
+    foreground: "#93a0ee"
   older:
     foreground: "#767c87"
 
@@ -93,11 +93,11 @@ git:
     foreground: "#42a979"
     bold: true
   modified:
-    foreground: "#e3b25e"
+    foreground: "#e8c56f"
   deleted:
     foreground: "#e87c7c"
   renamed:
-    foreground: "#b796c8"
+    foreground: "#e09cbd"
   ignored:
     foreground: "#767c87"
   conflicted:
@@ -107,7 +107,7 @@ git:
 # Links
 links:
   normal:
-    foreground: "#b796c8"
+    foreground: "#e09cbd"
   multi:
     foreground: "#5fb3a1"
 
@@ -127,9 +127,9 @@ broken_symlink:
 # Git repo header
 git_repo:
   branch:
-    foreground: "#b796c8"
+    foreground: "#e09cbd"
     bold: true
   clean:
     foreground: "#42a979"
   dirty:
-    foreground: "#e3b25e"
+    foreground: "#e8c56f"

@@ -41,14 +41,14 @@ set inputbar-fg "#eceef1"
 set notification-error-bg "#e87c7c"
 set notification-error-fg "#0d0f12"
 
-set notification-warning-bg "#e3b25e"
+set notification-warning-bg "#e8c56f"
 set notification-warning-fg "#0d0f12"
 
-set highlight-color "#e3b25e"
-set highlight-active-color "#7aa0e6"
+set highlight-color "#e8c56f"
+set highlight-active-color "#93a0ee"
 
 set completion-highlight-fg "#0d0f12"
-set completion-highlight-bg "#7aa0e6"
+set completion-highlight-bg "#93a0ee"
 
 set completion-bg "#111317"
 set completion-fg "#eceef1"

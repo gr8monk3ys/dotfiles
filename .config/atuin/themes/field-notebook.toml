@@ -6,10 +6,10 @@ name = "field-notebook"
 
 [colors]
 Base = "#eceef1"
-Title = "#7aa0e6"
+Title = "#93a0ee"
 Annotation = "#5fb3a1"
 Guidance = "#767c87"
-Important = "#b796c8"
+Important = "#e09cbd"
 AlertInfo = "#42a979"
-AlertWarn = "#e3b25e"
+AlertWarn = "#e8c56f"
 AlertError = "#e87c7c"
