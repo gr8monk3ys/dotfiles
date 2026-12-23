@@ -28,7 +28,7 @@ does.
 
 The active Rice's, like every other themed tool (ADR 0003): the profile
 loads `.config/nvim/lua/palette.lua` and lets onedark.nvim paint with it,
-so on Field Notebook it is night paper and the forest-green pen, the same as
+so on Field Notebook it is the forest page and the pale-mint pen, the same as
 the main editor and Ghostty.
 
 ## Notes

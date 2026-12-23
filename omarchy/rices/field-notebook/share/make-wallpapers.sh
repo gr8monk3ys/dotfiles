@@ -7,7 +7,7 @@ OUT="${1:-$HOME/.config/omarchy/themes/field-notebook/backgrounds}"
 # only the wall label.
 SIG="${FN_SIGNATURE:-$HOME/code/lscaturchio.xyz/public/signature.png}"
 W=2560 H=1440
-NIGHT="#111317" PEN="#42a979" FAINT="#767c87"
+NIGHT="#111614" PEN="#6fce9a" FAINT="#78a189"
 FONT=$(fc-match -f '%{file}' 'BlexMono Nerd Font:medium' 2>/dev/null || true)
 [[ $FONT == *Blex* ]] || FONT=$(fc-match -f '%{file}' 'JetBrainsMono Nerd Font')
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
@@ -39,7 +39,7 @@ for seed in 7 42 1312; do
   magick -size ${W}x${H} xc:"$NIGHT" \
     \( "$tmp/minor.png" -background "$PEN" -alpha shape -channel A -evaluate multiply 0.22 +channel \) -composite \
     \( "$tmp/major.png" -background "$PEN" -alpha shape -channel A -evaluate multiply 0.42 +channel \) -composite \
-    \( "$tmp/vig.png" -background "#0a0b0d" -alpha shape -channel A -evaluate multiply 0.55 +channel \) -composite \
+    \( "$tmp/vig.png" -background "#080b0a" -alpha shape -channel A -evaluate multiply 0.55 +channel \) -composite \
     \( -size ${W}x${H} xc:gray50 +noise Gaussian -colorspace gray -alpha set -channel A -evaluate set 4% +channel \) -compose overlay -composite \
     -compose over "$tmp/sig.png" -gravity southeast -geometry +110+150 -composite \
     -font "$FONT" -pointsize 15 -kerning 3.5 -fill "$FAINT" -gravity southeast \

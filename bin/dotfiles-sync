@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# dotfiles-sync - Lightweight automated sync for launchd
+# dotfiles-sync - Lightweight automated sync for launchd and systemd
 #
-# This script is designed for unattended execution via launchd.
+# This script is designed for unattended execution (make sync-install).
 # For interactive updates, use dotfiles-update instead.
 #
 # Usage: dotfiles-sync
@@ -9,7 +9,8 @@
 # Behavior:
 #   - Pulls git changes if available
 #   - Skips silently if uncommitted changes exist
-#   - Shows macOS notification only when something happens
+#   - Repaints the desktop after a pull (rice-apply)
+#   - Shows a notification only when something happens
 #   - Silent when already up to date
 
 set -euo pipefail
@@ -20,17 +21,20 @@ source "$SCRIPT_DIR/lib/preamble.sh"
 # shellcheck source=lib/git-sync.sh
 source "$SCRIPT_DIR/lib/git-sync.sh"
 
-# Send macOS notification
 notify() {
     local subtitle="$1"
     local message="$2"
+    if ! command -v osascript > /dev/null 2>&1; then
+        notify-send -a Dotfiles "Dotfiles: $subtitle" "$message"
+        return
+    fi
     osascript -e "display notification \"$message\" with title \"Dotfiles\" subtitle \"$subtitle\""
 }
 
 # Main sync logic
 #
 # This is the notification adapter over git-sync.sh: it maps the same states
-# dotfiles-update reports on the terminal to macOS notifications, and stays
+# dotfiles-update reports on the terminal to notifications, and stays
 # deliberately silent when nothing happened.
 main() {
     git_sync_apply "$DOTFILES_DIR"
@@ -51,6 +55,11 @@ main() {
             ;;
         "$GIT_SYNC_PULLED")
             notify "Updated" "Pulled $GIT_SYNC_BEHIND commit(s) successfully"
+            # The pulled copy, so a new look is painted by the code it came with.
+            if [[ -x "$DOTFILES_DIR/bin/rice-apply" ]] && ! "$DOTFILES_DIR/bin/rice-apply"; then
+                notify "Warning" "Pulled, but the desktop was not fully repainted"
+                exit 1
+            fi
             exit 0
             ;;
         "$GIT_SYNC_MISSING_DIR")

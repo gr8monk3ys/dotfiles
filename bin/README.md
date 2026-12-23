@@ -212,26 +212,36 @@ make worktree-add name=ghostty-pass
 
 ### [dotfiles-sync](dotfiles-sync)
 
-Lightweight automated sync for launchd (macOS only). Designed for
-unattended execution — for interactive updates, use `dotfiles-update`.
+Lightweight automated sync for launchd (macOS) or a systemd user timer
+(Linux). Designed for unattended execution — for interactive updates, use `dotfiles-update`.
 
 **Behavior:**
 
 - Pulls git changes if available
 - Skips silently if uncommitted changes exist
-- Shows macOS notification only when something happens
+- Repaints the desktop with `rice-apply` after a pull
+- Shows a desktop notification only when something happens
 - Silent when already up to date
 
 **Usage:**
 
 ```bash
-dotfiles-sync            # Run manually (typically invoked by launchd)
+dotfiles-sync            # Run manually (typically invoked by the timer)
 # or
 make sync-install        # Enable daily auto-sync (10:00 AM)
 make sync-uninstall      # Disable auto-sync
 make sync-status         # Check sync service status
 make sync-run            # Run sync manually
 ```
+
+### [rice-apply](rice-apply)
+
+Repaints the running desktop from the checked-out palette: SketchyBar,
+borders and the wallpaper on macOS, the Omarchy theme and terminals on
+Omarchy. `dotfiles-sync` and `dotfiles-update` run it after a pull. Ghostty
+windows already open on macOS keep their colours until their config is
+reloaded (`cmd+shift+,`). Where Spicetify is set up it also themes Spotify,
+which shows the new look the next time it opens.
 
 ### [check-alias-references](check-alias-references)
 
@@ -627,7 +637,8 @@ bin/ci-summary --log /tmp/verify.log --report /tmp/r
 | dotfiles-restore | ✓ | ✓ | ✓ |
 | dotfiles-bench-shell | ✓ | ✓ | ✓ |
 | dotfiles-worktree | ✓ | ✓ | ✓ |
-| dotfiles-sync | ✓ | — | — |
+| dotfiles-sync | ✓ | ✓ | ✓ |
+| rice-apply | ✓ | ✓ | ✓ |
 | firefox-user-js | ✓ | ✓ | ✓ |
 | claude-themes | ✓ | ✓ | ✓ |
 | claude-sync | ✓ | ✓ | ✓ |

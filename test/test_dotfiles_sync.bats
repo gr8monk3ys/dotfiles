@@ -108,6 +108,41 @@ run_sync() {
     [[ -f "$TEST_HOME/.dotfiles/new-file.txt" ]]
 }
 
+# Pushes a bin/rice-apply that leaves a mark and exits with $1.
+push_rice_apply() {
+    local other="$TEST_TEMP_DIR/other-clone"
+    git clone -q -b main "$TEST_TEMP_DIR/remote.git" "$other"
+    (
+        cd "$other"
+        mkdir bin
+        printf '#!/bin/sh\ntouch "%s"\nexit %s\n' "$TEST_TEMP_DIR/repainted" "$1" > bin/rice-apply
+        chmod +x bin/rice-apply
+        git add bin
+        git commit -q -m "new look"
+        git push -q origin main
+    )
+}
+
+@test "dotfiles-sync repaints the desktop with the pulled look, once" {
+    make_synced_repo
+    push_rice_apply 0
+    run_sync
+    assert_success
+    [[ -f "$TEST_TEMP_DIR/repainted" ]]
+    rm "$TEST_TEMP_DIR/repainted"
+    run_sync
+    assert_success
+    [[ ! -e "$TEST_TEMP_DIR/repainted" ]]
+}
+
+@test "dotfiles-sync says so when the repaint fails" {
+    make_synced_repo
+    push_rice_apply 1
+    run_sync
+    assert_failure
+    grep -q "not fully repainted" "$OSASCRIPT_LOG"
+}
+
 @test "dotfiles-sync warns and fails when local and remote have diverged" {
     make_synced_repo
     local remote="$TEST_TEMP_DIR/remote.git"

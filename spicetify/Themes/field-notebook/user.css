@@ -1,0 +1,6 @@
+/* Field Notebook - the site's plain sans and 8px corners. Colours come from color.ini. */
+.main-card-card,
+.main-image-image,
+.main-cardImage-image {
+  border-radius: 8px !important;
+}

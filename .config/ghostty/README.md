@@ -59,16 +59,19 @@ Dock icon use the same palette.
 
 UI/UX profile in this repo:
 
-- Frosted-glass effect (`background-opacity = 0.86`, `background-blur = 90`)
+- Frosted-glass effect: `background-opacity` comes from
+  [`glass.conf`](glass.conf), which Omarchy's Ghostty loads too, so both
+  machines are equally see-through; `background-blur = 90`
 - Comfortable spacing (`window-padding-x = 10`, balanced padding enabled)
 - Clean native chrome (`macos-titlebar-style = hidden`)
 
 On Linux, blur depends on compositor support.
 
-### danse (opt back in)
+### Other rices (opt in)
 
-[`themes/danse`](themes/danse) is still shipped. Ghostty cannot read
-`~/.config/palette/rice.local`, so opt back in per machine:
+The default theme is [`themes/field-notebook`](themes/field-notebook). The
+others are still shipped. Ghostty cannot read `~/.config/palette/rice.local`,
+so choose one per machine:
 
 ```bash
 echo 'theme = danse' >> ~/.config/ghostty/config.local

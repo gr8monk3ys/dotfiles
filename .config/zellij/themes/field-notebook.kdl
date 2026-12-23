@@ -4,16 +4,16 @@
 // .config/zsh/rice.zsh starts new sessions with `--theme <rice>`.
 themes {
     field-notebook {
-        fg "#eceef1"
-        bg "#111317"
-        black "#111317"
-        red "#e87c7c"
-        green "#42a979"
-        yellow "#e3b25e"
-        blue "#7aa0e6"
-        magenta "#b796c8"
-        cyan "#5fb3a1"
-        white "#eceef1"
-        orange "#e08d55"
+        fg "#f2f9f3"
+        bg "#111614"
+        black "#111614"
+        red "#e87d7d"
+        green "#81bba0"
+        yellow "#e6cf8b"
+        blue "#8cc4cf"
+        magenta "#c3cfa6"
+        cyan "#8fd6bd"
+        white "#f2f9f3"
+        orange "#e5a66b"
     }
 }

@@ -32,3 +32,6 @@ cursor-color = #cccccc
 cursor-text = #111111
 selection-background = #2a2a2a
 selection-foreground = #ffffff
+
+split-divider-color = #333333
+unfocused-split-fill = #000000

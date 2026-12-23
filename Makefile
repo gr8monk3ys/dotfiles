@@ -222,7 +222,7 @@ verify-docker:
 
 verify-stale-refs:
 	@echo "Checking for stale migration references..."
-	@PATTERN='OneHalfDark|base16-onedark|e06c75|d19a66|\.config/\.aliases|org\.alacritty|tokyonight|LF_ICONS|CODE_QUALITY_REPORT|lorenozsca7|oh-my-zsh|Oh My Zsh'; \
+	@PATTERN='OneHalfDark|base16-onedark|e06c75|d19a66|\.config/\.aliases|org\.alacritty|tokyonight|LF_ICONS|CODE_QUALITY_REPORT|lorenozsca7|oh-my-zsh|Oh My Zsh|111317|42a979|16181d|25272d|0d0f12|767c87|292c32|4fb986'; \
 	SCAN_PATHS='README.md OPERATING.md CLAUDE.md .config bin .zshenv'; \
 	if command -v rg >/dev/null 2>&1; then \
 		if rg -n "$$PATTERN" $$SCAN_PATHS >/dev/null; then \
@@ -383,14 +383,17 @@ backup-cleanup:
 	@bin/dotfiles-backup --cleanup
 
 # ============================================================================
-# Automated Sync - Daily git pull via launchd
+# Automated Sync - Daily git pull via launchd (macOS) or systemd (Linux)
 # ============================================================================
 
 LAUNCH_AGENTS := $(HOME)/Library/LaunchAgents
 SYNC_PLIST := com.dotfiles.sync.plist
 SYNC_LOG := $(HOME)/Library/Logs/dotfiles-sync.log
+SYSTEMD_USER := $(HOME)/.config/systemd/user
 
-## Install automated daily sync service (macOS only)
+ifeq ($(OS),macos)
+
+## Install automated daily sync service
 sync-install:
 	@echo "Installing dotfiles sync service..."
 	@mkdir -p $(LAUNCH_AGENTS) $(HOME)/Library/Logs
@@ -419,6 +422,27 @@ sync-status:
 	else \
 		echo "No log output yet ($(SYNC_LOG))"; \
 	fi
+else
+sync-install:
+	@mkdir -p "$(SYSTEMD_USER)"
+	@for unit in dotfiles-sync.service dotfiles-sync.timer; do \
+		sed -e "s|__DOTFILES_DIR__|$(DOTFILES_DIR)|g" "$(DOTFILES_DIR)/omarchy/systemd/$$unit" \
+			> "$(SYSTEMD_USER)/$$unit" || exit 1; \
+	done
+	@systemctl --user daemon-reload
+	@systemctl --user enable --now dotfiles-sync.timer
+	@echo "✓ Sync service installed (runs daily at 10:00 AM)"
+
+sync-uninstall:
+	@systemctl --user disable --now dotfiles-sync.timer 2>/dev/null || true
+	@rm -f "$(SYSTEMD_USER)/dotfiles-sync.service" "$(SYSTEMD_USER)/dotfiles-sync.timer"
+	@systemctl --user daemon-reload
+	@echo "✓ Sync service removed"
+
+sync-status:
+	@systemctl --user list-timers dotfiles-sync.timer --all
+	@journalctl --user -u dotfiles-sync.service -n 5 --no-pager
+endif
 
 ## Run sync manually (for testing)
 sync-run:

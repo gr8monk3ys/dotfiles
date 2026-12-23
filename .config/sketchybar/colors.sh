@@ -12,8 +12,8 @@
 # PATH. The file is two fields and a comment character; a parser is overkill.
 
 # Which look: the Rice module (palette/rice.sh) decides, from the one-word,
-# gitignored palette/rice.local; on macOS that is Monochrome 43 (default) or
-# danse:
+# gitignored palette/rice.local; on macOS that is Field Notebook (default),
+# monochrome-43 or danse:
 #   echo danse > ~/.config/palette/rice.local
 _PALETTE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/palette"
 RICE=monochrome-43
@@ -53,11 +53,23 @@ if [ "$RICE" = monochrome-43 ]; then
     export ULTRAMARINE="$PAL_SURFACE"
     export VIRIDIAN="$PAL_SURFACE"
 else
+    # Every other rice names its own colours; its .roles map says which one
+    # fills each danse-named role this branch reads (danse's map is identity).
+    if [ -r "$_PALETTE_DIR/$RICE.roles" ]; then
+        while IFS='|' read -r _role _name; do
+            case "$_role" in '' | \#*) continue ;; esac
+            _role="$(printf '%s' "$_role" | tr '[:lower:]-' '[:upper:]_')"
+            _name="$(printf '%s' "$_name" | tr '[:lower:]-' '[:upper:]_')"
+            eval "PAL_$_role=\$PAL_$_name"
+        done < "$_PALETTE_DIR/$RICE.roles"
+        unset _role _name
+    fi
     export BAR_COLOR="$PAL_BG"
     export BAR_BORDER_COLOR="$PAL_SURFACE"
     export BACKGROUND="$PAL_SURFACE"
     export FOREGROUND="$PAL_FG"
     export ACCENT="$PAL_MAGENTA"
+    [ "$RICE" = field-notebook ] && export ACCENT="$PAL_PEN"
     export GREEN="$PAL_GREEN"
     export RED="$PAL_VERMILION"
     export YELLOW="$PAL_YELLOW"

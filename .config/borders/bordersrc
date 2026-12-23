@@ -9,9 +9,9 @@
 # Launched from aerospace.toml's after-startup-command, not as a brew service,
 # so window-manager chrome starts and stops with the window manager.
 #
-# Colours are 0xAARRGGBB. The default is Monochrome 43
-# (.config/palette/monochrome-43.conf: fg, inactive): a 1px white hairline on
-# the focused window and #333333 on the rest, as on Omarchy's Hyprland.
+# Colours are 0xAARRGGBB. Monochrome 43 (.config/palette/monochrome-43.conf:
+# fg, inactive): a 1px white hairline on the focused window and #333333 on the
+# rest.
 
 options=(
     style=round
@@ -26,7 +26,8 @@ options=(
 # sketchybar/colors.sh): a 5px blue border, from .config/palette/danse.conf
 # (blue, surface).
 RICE=monochrome-43
-rice_lib="${XDG_CONFIG_HOME:-$HOME/.config}/palette/rice.sh"
+palette_dir="${XDG_CONFIG_HOME:-$HOME/.config}/palette"
+rice_lib="$palette_dir/rice.sh"
 # shellcheck source=../palette/rice.sh
 [ -r "$rice_lib" ] && . "$rice_lib" && rice_select macos
 if [ "$RICE" = danse ]; then
@@ -36,6 +37,20 @@ if [ "$RICE" = danse ]; then
         hidpi=on
         active_color=0xff61afef   # blue - focused
         inactive_color=0xff3e4451 # surface - everything else
+        background_color=0x00000000
+    )
+fi
+
+# Field Notebook, the default: the pen-to-sage gradient Hyprland draws on
+# Omarchy, in borders(1)'s gradient() form, read from the palette.
+if [ "$RICE" = field-notebook ]; then
+    pal() { sed -n "s/^$1|#\([0-9a-fA-F]*\)|.*/0xff\1/p" "$palette_dir/$RICE.conf"; }
+    options=(
+        style=round
+        width=2.0
+        hidpi=on
+        active_color="gradient(top_left=$(pal pen),bottom_right=$(pal sage))"
+        inactive_color="$(pal border)"
         background_color=0x00000000
     )
 fi

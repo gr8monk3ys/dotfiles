@@ -13,10 +13,12 @@ source "$CONFIG_DIR/icons.sh"
 # ============================================================================
 # Bar Appearance
 # ============================================================================
-if [ "$RICE" = monochrome-43 ]; then
+if [ "$RICE" = monochrome-43 ] || [ "$RICE" = field-notebook ]; then
     # Monochrome 43 (the default, see colors.sh): a slim, flat, black strip
     # flush with the top edge, white text in the Nerd Font Ghostty uses.
+    # Field Notebook shares the strip (night paper), set in BlexMono.
     FONT="JetBrainsMono Nerd Font"
+    [ "$RICE" = field-notebook ] && FONT="BlexMono Nerd Font"
     APPLE_ICON_FONT="$FONT:Bold:15.0"
     sketchybar --bar \
         height=28 \

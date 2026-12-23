@@ -6,9 +6,9 @@
 [delta "rice-monochrome-43"]
 	syntax-theme = monochrome-43
 	plus-style = "syntax #161616"
-	plus-emph-style = "syntax #c2c2c2"
+	plus-emph-style = "#000000 #c2c2c2"
 	minus-style = "syntax #2a2a2a"
-	minus-emph-style = "syntax #ff003c"
+	minus-emph-style = "#000000 #ff003c"
 	line-numbers-minus-style = "#ff003c"
 	line-numbers-plus-style = "#c2c2c2"
 	line-numbers-zero-style = "#6f6f6f"

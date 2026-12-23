@@ -1,16 +1,20 @@
 #!/usr/bin/env bash
-# Field Notebook backgrounds: rendered, not tracked (three 2560x1440 PNGs
-# are ~35 MB). omarchy/setup.sh calls this with the theme's backgrounds dir.
+# Field Notebook backgrounds: a Monet in the palette's greens (tracked, in
+# share/), then three topo plates (rendered, ~35 MB). omarchy/setup.sh and
+# bin/rice-apply call this with the theme's backgrounds dir.
 #
-#   backgrounds --check DIR   exit 0 when DIR already has backgrounds
-#   backgrounds DIR           render the plates into DIR (needs imagemagick)
+#   backgrounds --check DIR   exit 0 when DIR has this painting and the plates
+#   backgrounds DIR           fill DIR (the plates need imagemagick)
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PAINTING=0-monet-green-reflections-night.jpg
 
 if [[ "${1:-}" == --check ]]; then
-    compgen -G "$2/*.png" > /dev/null || compgen -G "$2/*.jpg" > /dev/null
+    cmp -s "$HERE/share/$PAINTING" "$2/$PAINTING" && compgen -G "$2/*-topo.png" > /dev/null
     exit
 fi
+mkdir -p "$1"
+cp "$HERE/share/$PAINTING" "$1/$PAINTING"
 command -v magick > /dev/null 2>&1 || {
     echo "field-notebook backgrounds: imagemagick missing (packages step installs it)" >&2
     exit 1
