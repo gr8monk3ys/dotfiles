@@ -291,7 +291,7 @@ dotfiles-why --list         # list every package
 Merges a PR only after every check on its head has passed, and only that
 head commit (`--match-head-commit`). Refuses a head with no checks, which
 `gh pr checks --watch --required` treats as green on a repo with no required
-checks.
+checks. Stops if the PR gets a new head or base while the checks run.
 
 **Usage:**
 
