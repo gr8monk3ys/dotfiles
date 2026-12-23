@@ -55,9 +55,9 @@ difference, so it stays an implementation detail rather than interface.
 
 The directory list is **derived** from what the checkout ships, not curated —
 `stow` links all of `.config/`, so there is no editorial judgement to
-preserve. This is the opposite of the tool lists in **command vs package**,
-where the severity tiers are a real editorial choice and the validator checks
-a curated list instead of replacing it.
+preserve. This is the opposite of the tool tiers in **command vs package**,
+where the severity tiers are a real editorial choice, recorded per package
+rather than derived.
 
 ## Local config
 
@@ -104,9 +104,31 @@ else can reproduce, so `incomplete` is reported and left alone.
 A caller that maps a state vocabulary — **sync state**, **link state**,
 **local config** — to output. The reporter is the seam:
 `dotfiles-update` uses `bin/lib/ui.sh`'s printers, `dotfiles-sync` uses a
-local `notify()` over `osascript`, `dotfiles-doctor` uses `check_warn`.
+local `notify()` over `osascript`, `dotfiles-doctor` uses its engine (below).
 Reporters live on the caller side of the seam; platform-specific output
 (`osascript`) stays out of the shared module.
+
+`dotfiles-doctor` is one reporter over many classifiers. Each section is a
+**classifier** that prints `state<TAB>subject<TAB>detail` rows and judges
+nothing — `bin/link-state`, `dotfiles-init --status` and `git_sync_status`
+plug in unchanged, and the system, package-manager, tool, shell and
+permission probes emit the same shape. One table maps (vocabulary, state) to
+a severity and an optional note:
+
+| Severity | Printed | Effect |
+| --- | --- | --- |
+| `pass` | ✓ | — |
+| `info` | ℹ | — |
+| `warn` | ⚠ | counted; never fails the run |
+| `fail` | ✗ | counted; exit 1 |
+| `skip` | nothing | — (`broken-foreign`: not ours to judge) |
+
+The table is the interface: `dotfiles-doctor --states` prints it, and a test
+checks it covers every state each classifier's own vocabulary lists. A state
+the table does not map is reported as `fail`, so a classifier that grows a
+state cannot pass silently. Missing tools and local config are `warn`, never
+`fail`: `make link` installs and configures nothing, so a freshly linked
+machine must be able to pass.
 
 ## Manifest
 
@@ -117,20 +139,29 @@ The authoritative answer to what this system installs, read only through
 manifest: it lists file associations, not packages.
 
 A manifest **kind** is the abstract name for one of them (`brew`, `cask`,
-`cask-extra`, `npm`, `rust`, `pacman`, `code`, plus `rice-pacman` and
-`rice-aur`, which a **Rice** keeps in its own directory); callers ask for a
-kind, not a path. `docs/TOOLS.md` carries one rationale entry per manifest entry, and
-`bin/validate-tool-docs` fails when the two disagree in either direction.
+`cask-extra`, `npm`, `rust`, `pacman`, `code`, `winget`, plus `rice-pacman`
+and `rice-aur`, which a **Rice** keeps in its own directory); callers ask for
+a kind, not a path. Each entry carries its own rationale, and optionally `cmd=` and `tier=`
+metadata, in the comment on its line (install/README.md § Entry format);
+`bin/manifest` parses it, `dotfiles-why` shows it, and `test_packages.bats`
+fails on a package with no rationale. There is no separate catalog to keep in
+step: the one that existed (`docs/TOOLS.md`) had rotted in prose while its
+headings still matched.
 
-Installing a kind is `bin/install-kind`'s job; the Makefile keeps only the
-dependency edges between kinds. `SKIP_KINDS` names kinds to skip and
-`STRICT_PACKAGES` decides whether a package failure is fatal — one axis, one
-spelling, replacing four booleans that could not express "skip cask-extra but
-not cask".
+A kind answers three verbs, all in `bin/install-kind`: **install** from its
+manifest, **update** everything its tool manages (not only manifest entries),
+and **record** its **snapshot** record under the name `bin/lib/snapshot.sh`
+gives it. Callers keep only what is theirs: the Makefile the dependency edges
+between kinds, `dotfiles-update` and `dotfiles-backup` the order and the
+report. `SKIP_KINDS` names kinds to skip and `STRICT_PACKAGES` decides whether
+a failure is fatal, for every verb — one axis, one spelling, replacing the
+per-tool booleans and flags that could not express "skip cask-extra but not
+cask". Boolean knobs share one truthiness rule, `knob_on` in
+`bin/lib/preamble.sh`: `1`/`true` is on; unset, `0` and `false` are off.
 
 Which kinds a caller cares about is that caller's policy, not the module's:
-`validate-tool-docs` excludes `font-*` casks (its Fonts section covers them),
-`check-alias-references` reads only the kinds that put a command on PATH.
+`check-alias-references` reads only the kinds that put a command on PATH, and
+`dotfiles-doctor` only the entries that carry a `tier=`.
 
 ## Rice
 
@@ -201,15 +232,18 @@ because it is `npm list` tree output, not the bare-name format of
 ## Command vs package
 
 A **package** is what a manifest installs (`ripgrep`); a **command** is what
-lands on PATH (`rg`). They usually match and sometimes do not, so
-`dotfiles-doctor` — which probes commands — cannot read its tool lists
-straight from the manifests. `test/allowlist/command-packages.txt` records
-the cases where they differ, plus the commands no manifest tracks (`zsh`,
-`stow`), and `bin/validate-doctor-tools` fails when the two drift apart.
+lands on PATH (`rg`). They usually match and sometimes do not, so the manifest
+line says so: `cmd=rg` on the entry (install/README.md § Entry format), and
+`bin/manifest entries` reports the package name as the command otherwise.
+`dotfiles-doctor` probes commands, and `dotfiles-why rg` finds ripgrep, both by
+reading that.
 
 Doctor's severity tiers (core / essential / next-gen / additional) stay a
-curated editorial judgement: the manifests say what is installed, not what
-matters.
+curated editorial judgement — the manifests say what is installed, not what
+matters — but the judgement is recorded where the package is: `tier=` on its
+manifest line. Removing a package removes its probe. The only commands doctor
+names itself are the core ones no macOS manifest installs (`git`, `zsh`,
+`stow`): macOS ships the first two and `make link` bootstraps the third.
 
 ## Firefox profile state
 

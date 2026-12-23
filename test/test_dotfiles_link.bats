@@ -1,6 +1,7 @@
 #!/usr/bin/env bats
-# bin/dotfiles-link - what `make link` does: ~/.zshenv, stow of .config, the
-# ~/.ssh Include and ~/.local/runtime. Every run is against a fixture HOME
+# bin/dotfiles-link and bin/link - what `make link` and `make unlink` do:
+# ~/.zshenv, stow of .config, tool-owned dirs, the ~/.ssh Include and
+# ~/.local/runtime. Every run is against a fixture HOME
 # with its own XDG_CONFIG_HOME; the real home is never read or written.
 #
 # stow is real when installed. Without it, a stub on PATH stands in that
@@ -123,4 +124,102 @@ snapshot() {
 	run_link --bogus
 	assert_failure
 	assert_output --partial "dotfiles-link: unknown argument: --bogus"
+}
+
+# stdout only: the plan lines, without the banner and summary on stderr.
+link_stdout() {
+	env HOME="$TEST_HOME" XDG_CONFIG_HOME="$FIXTURE_CONFIG" \
+		"$DOTFILES_DIR/bin/dotfiles-link" "$@" 2> /dev/null
+}
+
+@test "the dry run prints exactly the real run's lines, with would for do" {
+	[[ -z "${STOW_STUBBED:-}" ]] || skip "stow not installed"
+	echo 'export FROM_BEFORE=1' > "$TEST_HOME/.zshenv"
+	dry="$(link_stdout)"
+	real="$(link_stdout --apply)"
+	[[ "$real" == *"  do      stow LINK: zsh"* ]]
+	[[ "$(printf '%s\n' "$dry" | sed 's/^  would   /  do      /')" == "$real" ]]
+
+	dry="$(link_stdout --undo)"
+	real="$(link_stdout --undo --apply)"
+	[[ "$real" == *"  do      restore $TEST_HOME/.zshenv.dotfiles-bak"* ]]
+	[[ "$(printf '%s\n' "$dry" | sed 's/^  would   /  do      /')" == "$real" ]]
+}
+
+@test "--apply links tool-owned dirs unfolded, so the tool's writes stay out of the checkout" {
+	[[ -z "${STOW_STUBBED:-}" ]] || skip "stow not installed"
+	run_link --apply
+	assert_success
+	[[ -d "$FIXTURE_CONFIG/cava" && ! -L "$FIXTURE_CONFIG/cava" ]]
+	[[ -L "$FIXTURE_CONFIG/cava/config" ]]
+	[[ "$(readlink "$FIXTURE_CONFIG/cava/config")" == "$DOTFILES_DIR/.config/cava/config" ]]
+	[[ -d "$FIXTURE_CONFIG/mpd" && ! -L "$FIXTURE_CONFIG/mpd" ]]
+	# Folded, as stow does for anything that is not tool-owned.
+	[[ -L "$FIXTURE_CONFIG/zsh" ]]
+
+	mkdir "$FIXTURE_CONFIG/mpd/playlists"
+	[[ ! -e "$DOTFILES_DIR/.config/mpd/playlists" ]]
+}
+
+@test "a folded link from an older make link is unfolded" {
+	[[ -z "${STOW_STUBBED:-}" ]] || skip "stow not installed"
+	mkdir -p "$FIXTURE_CONFIG"
+	ln -s "$DOTFILES_DIR/.config/cava" "$FIXTURE_CONFIG/cava"
+
+	run_link --apply
+	assert_success
+	assert_output --partial "do      unfold $FIXTURE_CONFIG/cava"
+	[[ -d "$FIXTURE_CONFIG/cava" && ! -L "$FIXTURE_CONFIG/cava" ]]
+	[[ -L "$FIXTURE_CONFIG/cava/config" ]]
+}
+
+@test "--undo removes the links and restores the backed-up .zshenv" {
+	[[ -z "${STOW_STUBBED:-}" ]] || skip "stow not installed"
+	echo 'export FROM_BEFORE=1' > "$TEST_HOME/.zshenv"
+	run_link --apply
+	assert_success
+
+	run_link --undo --apply
+	assert_success
+	run cat "$TEST_HOME/.zshenv"
+	assert_output "export FROM_BEFORE=1"
+	[[ ! -e "$TEST_HOME/.zshenv.dotfiles-bak" ]]
+	[[ ! -e "$FIXTURE_CONFIG/zsh" ]]
+	[[ -z "$(find "$FIXTURE_CONFIG" -type l)" ]]
+
+	run_link --undo --apply
+	assert_success
+	assert_output --partial "Everything already in place."
+}
+
+@test "--undo leaves a .zshenv that is not this checkout's link alone" {
+	echo 'mine' > "$TEST_HOME/.zshenv"
+	echo 'old' > "$TEST_HOME/.zshenv.dotfiles-bak"
+
+	run_link --undo --apply
+	assert_success
+	run cat "$TEST_HOME/.zshenv"
+	assert_output "mine"
+	run cat "$TEST_HOME/.zshenv.dotfiles-bak"
+	assert_output "old"
+}
+
+@test "bin/link with no mode is a dry run; apply and undo act" {
+	echo 'export FROM_BEFORE=1' > "$TEST_HOME/.zshenv"
+	run env HOME="$TEST_HOME" XDG_CONFIG_HOME="$FIXTURE_CONFIG" "$DOTFILES_DIR/bin/link"
+	assert_success
+	assert_output --partial "would   move $TEST_HOME/.zshenv"
+	[[ ! -L "$TEST_HOME/.zshenv" ]]
+
+	run env HOME="$TEST_HOME" XDG_CONFIG_HOME="$FIXTURE_CONFIG" "$DOTFILES_DIR/bin/link" apply
+	assert_success
+	[[ -L "$TEST_HOME/.zshenv" ]]
+
+	run env HOME="$TEST_HOME" XDG_CONFIG_HOME="$FIXTURE_CONFIG" "$DOTFILES_DIR/bin/link" undo
+	assert_success
+	[[ ! -L "$TEST_HOME/.zshenv" ]]
+
+	run env HOME="$TEST_HOME" XDG_CONFIG_HOME="$FIXTURE_CONFIG" "$DOTFILES_DIR/bin/link" bogus
+	assert_failure
+	assert_output --partial "link: unknown mode: bogus"
 }

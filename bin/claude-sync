@@ -52,7 +52,8 @@ readonly MARKETPLACES='claude-plugins-official	anthropics/claude-plugins-officia
 impeccable	pbakaus/impeccable
 agent-browser	vercel-labs/agent-browser
 godot-claude-skills	alexmeckes/godot-claude-skills
-claude-hud	jarrodwatts/claude-hud'
+claude-hud	jarrodwatts/claude-hud
+lorenzos-claude-code	gr8monk3ys/skills'
 
 # plugin@marketplace, user scope.
 readonly PLUGINS='chrome-devtools-mcp@claude-plugins-official
@@ -60,7 +61,9 @@ claude-hud@claude-hud
 claude-md-management@claude-plugins-official
 commit-commands@claude-plugins-official
 context7@claude-plugins-official
+founder-skill@lorenzos-claude-code
 github@claude-plugins-official
+i-have-adhd@lorenzos-claude-code
 impeccable@impeccable
 pr-review-toolkit@claude-plugins-official
 pyright-lsp@claude-plugins-official
@@ -240,7 +243,7 @@ main() {
     command_exists jq || die "jq not found on PATH"
     CLAUDE="$(command -v claude 2> /dev/null || true)"
     [[ -n "$CLAUDE" ]] || CLAUDE="$HOME/.local/bin/claude"
-    [[ -x "$CLAUDE" ]] || die "claude not found (install Claude Code first: see docs/TOOLS.md)"
+    [[ -x "$CLAUDE" ]] || die "claude not found (install Claude Code first: see .config/claude/README.md)"
 
     ((APPLY)) || echo "Dry run: nothing will change. Re-run with --apply to act."
     wants marketplaces && sync_marketplaces

@@ -1,6 +1,6 @@
-spotify-launcher
-onefetch
-ttf-ibmplex-mono-nerd
-claude-desktop
-brave-bin
-qbittorrent-nox
+spotify-launcher                # The Spotify client the Field Notebook session starts (`fn-session`); spotify-player in pacmanfile is its now-playing pane.
+onefetch                        # Repository summary in the terminal, installed with the Field Notebook rice.
+ttf-ibmplex-mono-nerd           # BlexMono Nerd Font: Field Notebook's terminal font and the wallpaper label face.
+claude-desktop                  # Claude Desktop, the big left pane `fn-session` opens on workspace 1.
+brave-bin                       # The browser `fn-session` opens on workspace 2.
+qbittorrent-nox                 # Headless qBittorrent the OmaqBT bar plugin drives over its local Web API.

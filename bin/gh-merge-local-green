@@ -32,8 +32,8 @@ done
 clone=${clone:-$HOME/code/${repo#*/}}
 git -C "$clone" rev-parse --git-dir >/dev/null 2>&1 || die "no clone of $repo at $clone"
 
-IFS=$'\t' read -r head base draft < <(gh pr view "$pr" -R "$repo" \
-    --json headRefOid,baseRefName,isDraft -q '[.headRefOid,.baseRefName,(.isDraft|tostring)]|@tsv')
+IFS=$'\t' read -r head base draft branch < <(gh pr view "$pr" -R "$repo" \
+    --json headRefOid,baseRefName,isDraft,headRefName -q '[.headRefOid,.baseRefName,(.isDraft|tostring),.headRefName]|@tsv')
 [[ $head =~ ^[0-9a-f]{40}$ ]] || die "could not read the head commit of #$pr"
 [[ $draft == false ]] || die "#$pr is a draft; not merging."
 
@@ -48,5 +48,11 @@ git -C "$wt" merge -q --no-edit "origin/$base" ||
     die "#$pr: ${head:0:8} does not merge cleanly with $base; not merging."
 
 (cd "$wt" && "$@") || die "#$pr: check failed on ${head:0:8} merged with $base; not merging."
+
+# GitHub closes, for good, any open PR whose base branch is deleted, so move
+# PRs stacked on this branch onto its base first.
+for child in $(gh pr list -R "$repo" --base "$branch" --state open --json number -q '.[].number'); do
+    gh pr edit "$child" -R "$repo" --base "$base" >/dev/null
+done
 
 gh pr merge "$pr" -R "$repo" --match-head-commit "$head" --squash --delete-branch ${admin[@]+"${admin[@]}"}

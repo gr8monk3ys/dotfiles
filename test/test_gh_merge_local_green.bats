@@ -30,9 +30,10 @@ setup() {
     mkdir -p "$STUB_BIN"
     cat > "$STUB_BIN/gh" <<'STUB'
 #!/usr/bin/env bash
-case "$1 $2" in
-    "pr view") printf '%s\tmain\t%s\n' "$HEAD_SHA" "$DRAFT" ;;
-    "pr merge") printf '%s\n' "$*" >> "$GH_LOG" ;;
+case "$1 $2 $*" in
+    "pr view"*) printf '%s\tmain\t%s\tfeat/a\n' "$HEAD_SHA" "$DRAFT" ;;
+    "pr list"*"--base feat/a"*) [ -n "${CHILDREN:-}" ] && printf '%s\n' $CHILDREN ;;
+    "pr merge"*|"pr edit"*) printf '%s\n' "$*" >> "$GH_LOG" ;;
 esac
 STUB
     chmod +x "$STUB_BIN/gh"
@@ -45,6 +46,13 @@ teardown() { cleanup_test_env; }
     run "$GMLG" 7 -R o/r -C "$CLONE" -- test -f other
     [ "$status" -eq 0 ]
     [ "$(cat "$GH_LOG")" = "pr merge 7 -R o/r --match-head-commit $HEAD_SHA --squash --delete-branch" ]
+}
+
+@test "retargets PRs stacked on the merged branch before it is deleted" {
+    CHILDREN="8" run "$GMLG" 7 -R o/r -C "$CLONE" -- true
+    [ "$status" -eq 0 ]
+    [ "$(cat "$GH_LOG")" = "pr edit 8 -R o/r --base main
+pr merge 7 -R o/r --match-head-commit $HEAD_SHA --squash --delete-branch" ]
 }
 
 @test "runs the check against the current base tip, not the PR's fork point" {

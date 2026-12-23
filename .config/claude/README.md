@@ -60,9 +60,18 @@ make claude-sync apply=1       # add it
 Hooks get the same treatment. `~/.claude/settings.json` is not tracked, so
 [hooks.json](hooks.json) holds the value of its `hooks` key and `claude-sync`
 merges in any command missing under its event and matcher, leaving every
-other hook and setting alone. The one hook there denies a raw `gh pr merge`
-in an agent's Bash tool and names
-[bin/gh-merge-green](../../bin/gh-merge-green) instead.
+other hook and setting alone. Two hooks are there:
+
+- A raw `gh pr merge` in an agent's Bash tool is denied, and the reason names
+  [bin/gh-merge-green](../../bin/gh-merge-green) instead.
+- The pace gate denies the Agent and Workflow tools while weekly subscription
+  usage is at 80% or more, or more than 15 points ahead of the share of the
+  week that has passed. It reads the last reading the orchestrator's fleet
+  runner recorded in `$FLEET_STATE/claude-usage.json` (default
+  `~/.local/state/fleet`), so it is only as fresh as the last scheduled Claude
+  run, and it does nothing on a machine without that file or once the window
+  has reset. A call with `model: "haiku"` passes, and `CLAUDE_PACE_GATE=off`
+  in Claude's environment lifts it.
 
 The github plugin authenticates with `$GITHUB_PERSONAL_ACCESS_TOKEN`, exported
 by `.zshrc` from `gh auth token`; run `gh auth login` once per machine.

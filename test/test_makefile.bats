@@ -45,8 +45,17 @@ load 'test_helper/common'
 	[[ "$output" != *"-Syu"* ]]
 }
 
+# The upgrade itself is the pacman kind's update verb; test_install_kind.bats
+# asserts that it runs `pacman -Syu --noconfirm`.
 @test "make arch still runs the full upgrade" {
 	run make -n -C "$DOTFILES_DIR" arch OS=arch
 	assert_success
-	[[ "$output" == *"pacman -Syu --noconfirm"* ]]
+	[[ "$output" == *"install-kind update pacman"* ]]
+}
+
+# `verify:` repeats lint's targets instead of naming `lint`, for ci-summary's
+# sake (see the Makefile); this keeps the two lists from drifting apart.
+@test "verify runs every lint target, then the suite and the containers" {
+	prereqs() { sed -n "s/^$1:[[:space:]]*//p" "$DOTFILES_DIR/Makefile"; }
+	[[ "$(prereqs verify)" == "$(prereqs lint) verify-tests verify-docker" ]]
 }

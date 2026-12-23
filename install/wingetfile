@@ -5,11 +5,11 @@
 # windows/setup.ps1, which is the only consumer.
 
 # Tiling window manager. Ships Zebar (the status bar) in the same installer.
-glzr-io.glazewm
-glzr-io.zebar
+glzr-io.glazewm                 # Tiling window manager for Windows: the Hyprland/AeroSpace role, driven by Omarchy's Super-key bindings. Config: `windows/glazewm/`. Alternatives: komorebi (closer to Hyprland, but not free for any work use), FancyWM.
+glzr-io.zebar                   # The top bar — Waybar/SketchyBar role — showing GlazeWM workspaces, styled from the palette. Widget pack: `windows/zebar/`. Alternatives: YASB, komorebi-bar.
 
 # The terminal font every other platform uses (ghostty's font-family).
-DEVCOM.JetBrainsMonoNerdFont
+DEVCOM.JetBrainsMonoNerdFont    # The same Nerd Font Ghostty and SketchyBar use on macOS, so Windows Terminal and the bar render identical glyphs.
 
 # bin/wallpaper composes the La Danse background with `magick`.
-ImageMagick.ImageMagick
+ImageMagick.ImageMagick         # `bin/wallpaper` composes the La Danse background with `magick`; on Windows, `windows/setup.ps1` runs it through Git Bash and sets the result as the desktop. Same role as the `imagemagick` Brewfile entry.

@@ -8,6 +8,15 @@
           "command": "jq -c 'select(.tool_input.command | test(\"(^|[;&|(\\\\n]\\\\s*)gh\\\\s+pr\\\\s+merge(\\\\s|$)\")) | {hookSpecificOutput:{hookEventName:\"PreToolUse\",permissionDecision:\"deny\",permissionDecisionReason:\"Raw gh pr merge can merge before CI finishes. Use ~/.dotfiles/bin/gh-merge-green <pr> [-R owner/repo]: it waits for every check on the head commit and merges only that commit.\"}}'"
         }
       ]
+    },
+    {
+      "matcher": "Agent|Task|Workflow",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "f=\"${FLEET_STATE:-$HOME/.local/state/fleet}/claude-usage.json\"; [ \"$CLAUDE_PACE_GATE\" != off ] && [ -r \"$f\" ] || exit 0; jq -c --slurpfile u \"$f\" '($u[0] | .unifiedWindows.seven_day // (if .rateLimitType == \"seven_day\" then . else empty end)) as $w | (($w.resetsAt // 0) - now) as $left | select($left > 0 and $left <= 604800) | (1 - $left / 604800) as $gone | ($w.utilization // 0) as $used | select(.tool_input.model != \"haiku\") | select($used >= 0.8 or $used > $gone + 0.15) | {hookSpecificOutput:{hookEventName:\"PreToolUse\",permissionDecision:\"deny\",permissionDecisionReason:\"Weekly Claude limit is \\($used * 100 | floor)% used with \\($gone * 100 | floor)% of the week gone, so subagent and workflow fan-out is paused until usage is back on pace (allowed while used < 80% and < week-gone + 15 points). Do this work inline in the current session, or pass model: \\\"haiku\\\" for a cheap search agent. Tell the user fan-out was held back; only they can lift it, by starting Claude with CLAUDE_PACE_GATE=off.\"}}'"
+        }
+      ]
     }
   ]
 }

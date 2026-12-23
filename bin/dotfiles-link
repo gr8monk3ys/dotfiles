@@ -1,24 +1,35 @@
 #!/usr/bin/env bash
-# dotfiles-link - Link this checkout into $HOME: what `make link` does.
+# dotfiles-link - Link this checkout into $HOME: what `make link` does, and
+# what `make unlink` undoes. `bin/link` is the front door to both.
 #
 # Dry run by default: prints what it would do and changes nothing.
 # Idempotent: a second --apply reports "Everything already in place."
+# A dry run prints the same lines as --apply, with "would" where --apply says
+# "do"; the banner and the pending count go to stderr.
 #
 # Usage:
 #   dotfiles-link                # dry run (same as --dry-run)
 #   dotfiles-link --apply        # do it
-#   make link-dry-run / make link
+#   dotfiles-link --undo [--apply]   # the reverse; dry run unless --apply
 #
 # Steps, in order:
 #   zshenv   ~/.zshenv linked to the checkout's .zshenv. A real file there is
 #            moved to ~/.zshenv.dotfiles-bak first (an identical copy is
-#            just replaced); `make unlink` puts it back.
-#   stow     `stow -t $XDG_CONFIG_HOME .config` from the checkout; the dry
-#            run shows stow's own LINK/UNLINK lines. A conflict (a real
-#            file where stow wants a link) is reported, and stops --apply.
+#            just replaced); --undo puts it back.
+#   stow     `stow -t $XDG_CONFIG_HOME .config` from the checkout, one line
+#            per stow operation. A conflict (a real file where stow wants a
+#            link) is reported, and stops --apply.
+#   tool-owned  the TOOL_OWNED dirs, linked unfolded: a real directory with
+#            one link per shipped file, so what the tool writes stays out of
+#            the checkout. A folded link from an older stow is unfolded.
 #   ssh      ~/.ssh (700) and ~/.ssh/config (600) exist, and the config has
 #            the Include for ~/.config/ssh/config.d/*.conf, appended once.
 #   runtime  ~/.local/runtime exists and is 700.
+#
+# --undo reverses zshenv, stow and tool-owned. The SSH Include and the runtime
+# dir stay: ~/.ssh/config is the user's file and an Include of an empty glob is
+# harmless; the runtime dir may hold another program's sockets. Directories
+# made for tool-owned dirs stay too, with whatever the tool wrote in them.
 
 set -euo pipefail
 
@@ -36,9 +47,23 @@ SSH_DIR="$HOME/.ssh"
 SSH_CONFIG="$SSH_DIR/config"
 RUNTIME_DIR="$HOME/.local/runtime"
 
-APPLY=0
+# Config dirs a tool writes its own files into. Folded by stow, those writes
+# land in the checkout, so these are linked unfolded instead. Names directly
+# under .config/, each with the write that puts it here:
+#   cava  writes default shaders/ and themes/ on any start where they are
+#         missing; folded, those writes landed in the checkout.
+#   mpd   saves playlists to ~/.config/mpd/playlists (mpd.conf).
+# Not karabiner: Karabiner-Elements misses changes to a symlinked
+# karabiner.json, so its directory must stay one folded link.
+readonly TOOL_OWNED="cava mpd"
 
-usage() { sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; }
+APPLY=0
+UNDO=0
+
+usage() { sed -n '2,34p' "$0" | sed 's/^# \{0,1\}//'; }
+
+# Where <path> really is, for a dir or a file; empty if it does not resolve.
+phys() { readlink -f "$1" 2> /dev/null || true; }
 
 # Does <path> have exactly <mode>? `find -perm` with no prefix is an exact
 # match in POSIX find, so this holds on macOS and Linux alike.
@@ -66,45 +91,90 @@ link_zshenv() {
     plan_link "$DOTFILES_DIR/.zshenv" "$HOME/.zshenv"
 }
 
-link_config() {
-    echo "stow (.config -> $CONFIG_HOME):"
-    command_exists stow || die "stow not found on PATH (make link installs it)"
-    if [[ ! -d "$CONFIG_HOME" ]]; then
-        if ! change "mkdir $CONFIG_HOME"; then
-            change "stow every entry of $DOTFILES_DIR/.config into it" || true
-            return 0
-        fi
-        mkdir -p "$CONFIG_HOME"
-    fi
+# stow, told to leave the tool-owned dirs alone. Each --ignore is anchored
+# at the top of the package, so `^cava` matches .config/cava and nothing
+# deeper.
+stow_config() {
+    local name ignores=()
+    for name in $TOOL_OWNED; do ignores+=("--ignore=^$name"); done
+    STOW_DIR="$DOTFILES_DIR" stow "$@" -d "$DOTFILES_DIR" "${ignores[@]}" .config
+}
 
-    local preview status=0 line pending=0
-    preview="$(STOW_DIR="$DOTFILES_DIR" stow -n -v -d "$DOTFILES_DIR" -t "$CONFIG_HOME" .config 2>&1)" ||
-        status=$?
+# stow_step [-D]: preview stow, list each operation as a change, then run it
+# once. A missing $CONFIG_HOME is previewed through an empty stand-in, so the
+# dry run lists the same operations --apply will; the " => target" half is
+# dropped because it is relative to the directory stow was pointed at.
+stow_step() {
+    local target="$CONFIG_HOME" scratch="" preview status=0 line pending=0
+    if [[ ! -d "$CONFIG_HOME" ]]; then
+        (($#)) && return 0
+        scratch="$(mktemp -d)"
+        target="$scratch"
+    fi
+    preview="$(stow_config "$@" -n -v -t "$target" 2>&1)" || status=$?
+    [[ -z "$scratch" ]] || rm -rf "$scratch"
     if ((status != 0)); then
         printf '%s\n' "$preview" | sed 's/^/          /' >&2
-        if ((APPLY)); then
-            die "stow would conflict with files in $CONFIG_HOME; move them aside and re-run"
-        fi
+        ((APPLY)) && die "stow would conflict with files in $CONFIG_HOME; move them aside and re-run"
         warn "stow would conflict with files in $CONFIG_HOME (above); --apply will stop here"
         return 0
     fi
     while IFS= read -r line; do
-        [[ "$line" =~ ^(LINK|UNLINK): ]] || continue
+        [[ "$line" =~ ^(LINK|UNLINK|MKDIR|RMDIR|MV): ]] || continue
         pending=$((pending + 1))
-        ((APPLY)) || printf '  would   stow %s\n' "$line"
+        change "stow ${line%% => *}" || true
     done <<< "$preview"
-
     if ((pending == 0)); then
         ok "$CONFIG_HOME (nothing for stow to do)"
-        return 0
+    elif ((APPLY)); then
+        stow_config "$@" -t "$CONFIG_HOME"
     fi
-    # One change for the whole stow run; the dry run listed each link above.
-    if ((APPLY)); then
-        change "stow -t $CONFIG_HOME .config ($pending link operation(s))"
-        STOW_DIR="$DOTFILES_DIR" stow -d "$DOTFILES_DIR" -t "$CONFIG_HOME" .config
-    else
-        CHANGES=$((CHANGES + 1))
+}
+
+link_config() {
+    echo "stow (.config -> $CONFIG_HOME):"
+    command_exists stow || die "stow not found on PATH (make link installs it)"
+    if [[ ! -d "$CONFIG_HOME" ]] && change "mkdir $CONFIG_HOME"; then
+        mkdir -p "$CONFIG_HOME"
     fi
+    stow_step
+}
+
+# One tool-owned dir, unfolded. Below a directory this run creates, nothing
+# is inspected: in a dry run it does not exist yet, or is still the folded
+# link and would show the checkout's own files.
+link_tool_owned_dir() {
+    local src="$DOTFILES_DIR/.config/$1" dst="$CONFIG_HOME/$1" d f t fresh=$'\n'
+    [[ -d "$src" ]] || return 0
+    while IFS= read -r d; do
+        t="$dst${d#"$src"}"
+        if [[ "$fresh" == *$'\n'"$(dirname "$t")"$'\n'* || ! -e "$t" && ! -L "$t" ]]; then
+            if change "mkdir $t"; then mkdir -p "$t"; fi
+        elif [[ -L "$t" && "$(phys "$t")" == "$(phys "$d")" ]]; then
+            if change "unfold $t (one link into the checkout)"; then rm "$t" && mkdir "$t"; fi
+        elif [[ -d "$t" && ! -L "$t" ]]; then
+            continue
+        else
+            ((APPLY)) && die "$t is in the way of tool-owned $1; move it aside and re-run"
+            warn "$t is in the way of tool-owned $1; --apply will stop here"
+            return 0
+        fi
+        fresh+="$t"$'\n'
+    done < <(find "$src" -type d | sort)
+    while IFS= read -r f; do
+        t="$dst${f#"$src"}"
+        if [[ "$fresh" == *$'\n'"$(dirname "$t")"$'\n'* ]]; then
+            if change "link $t -> $f"; then ln -s "$f" "$t"; fi
+        else
+            plan_link "$f" "$t"
+        fi
+    done < <(find "$src" ! -type d | sort)
+}
+
+link_tool_owned() {
+    local name
+    echo "tool-owned (unfolded):"
+    for name in $TOOL_OWNED; do link_tool_owned_dir "$name"; done
 }
 
 link_ssh() {
@@ -116,7 +186,7 @@ link_ssh() {
             chmod 600 "$SSH_CONFIG"
         fi
     elif ! has_mode "$SSH_CONFIG" 600; then
-        change "chmod 600 $SSH_CONFIG" && chmod 600 "$SSH_CONFIG"
+        if change "chmod 600 $SSH_CONFIG"; then chmod 600 "$SSH_CONFIG"; fi
     else
         ok "$SSH_CONFIG (600)"
     fi
@@ -133,10 +203,59 @@ link_runtime() {
     ensure_dir "$RUNTIME_DIR" 700
 }
 
+unlink_zshenv() {
+    local bak gone=0
+    echo "zshenv:"
+    if [[ -L "$HOME/.zshenv" && "$(phys "$HOME/.zshenv")" == "$(phys "$DOTFILES_DIR/.zshenv")" ]]; then
+        if change "unlink $HOME/.zshenv"; then rm "$HOME/.zshenv"; fi
+        gone=1
+    elif [[ ! -e "$HOME/.zshenv" && ! -L "$HOME/.zshenv" ]]; then
+        gone=1
+    else
+        ok "$HOME/.zshenv is not this checkout's link; left alone"
+    fi
+    # The backup this script makes, or the one the pre-dotfiles-link Makefile did.
+    for bak in "$HOME/.zshenv.dotfiles-bak" "$HOME/.zshenv.bak"; do
+        if ((gone)) && [[ -f "$bak" && ! -L "$bak" ]]; then
+            if change "restore $bak -> $HOME/.zshenv"; then mv "$bak" "$HOME/.zshenv"; fi
+            return 0
+        fi
+    done
+}
+
+unlink_config() {
+    echo "stow (.config -> $CONFIG_HOME):"
+    command_exists stow || die "stow not found on PATH (make unlink installs it)"
+    stow_step -D
+}
+
+# Remove the links apply made, or a folded link from an older stow. Files the
+# tool wrote, and the directories holding them, stay.
+unlink_tool_owned() {
+    local name src dst f t
+    echo "tool-owned (unfolded):"
+    for name in $TOOL_OWNED; do
+        src="$DOTFILES_DIR/.config/$name" dst="$CONFIG_HOME/$name"
+        [[ -d "$src" ]] || continue
+        if [[ -L "$dst" ]]; then
+            if [[ "$(phys "$dst")" == "$(phys "$src")" ]] && change "unlink $dst"; then rm "$dst"; fi
+            continue
+        fi
+        [[ -d "$dst" ]] || continue
+        while IFS= read -r f; do
+            t="$dst${f#"$src"}"
+            if [[ -L "$t" && "$(phys "$t")" == "$(phys "$f")" ]]; then
+                if change "unlink $t"; then rm "$t"; fi
+            fi
+        done < <(find "$src" ! -type d | sort)
+    done
+}
+
 main() {
     while [[ $# -gt 0 ]]; do
         case "$1" in
             --apply) APPLY=1 ;;
+            --undo) UNDO=1 ;;
             -n | --dry-run) APPLY=0 ;;
             -h | --help)
                 usage
@@ -147,12 +266,19 @@ main() {
         shift
     done
 
-    ((APPLY)) || echo "Dry run: nothing will change. Re-run with --apply to act."
-    link_zshenv
-    link_config
-    link_ssh
-    link_runtime
-    plan_summary
+    ((APPLY)) || echo "Dry run: nothing will change. Re-run with --apply to act." >&2
+    if ((UNDO)); then
+        unlink_config
+        unlink_tool_owned
+        unlink_zshenv
+    else
+        link_zshenv
+        link_config
+        link_tool_owned
+        link_ssh
+        link_runtime
+    fi
+    plan_summary >&2
 }
 
 main "$@"
