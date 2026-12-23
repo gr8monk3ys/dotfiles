@@ -7,6 +7,7 @@
 # `gh pr checks --watch --required` returns at once on a repo with no
 # required checks, and "no checks yet" is not green. This waits on all
 # checks, refuses a head with none, and merges that exact head commit.
+# A PR labelled "hold", before or during the wait, is not merged.
 set -euo pipefail
 
 die() { printf 'gh-merge-green: %s\n' "$*" >&2; exit 1; }
@@ -24,12 +25,13 @@ merge_flags=("$@")
 ((${#merge_flags[@]})) || merge_flags=(--squash --delete-branch)
 
 pr_state() {
-    gh pr view "$pr" ${repo[@]+"${repo[@]}"} --json headRefOid,headRefName,baseRefName,isCrossRepository \
-        -q '"\(.headRefOid) \(.headRefName) \(.baseRefName) \(.isCrossRepository)"'
+    gh pr view "$pr" ${repo[@]+"${repo[@]}"} --json headRefOid,headRefName,baseRefName,isCrossRepository,labels \
+        -q '"\(.headRefOid) \(.headRefName) \(.baseRefName) \(.isCrossRepository) \(any(.labels[]; .name == "hold"))"'
 }
 state=$(pr_state)
-read -r head branch base fork <<<"$state"
+read -r head branch base fork held <<<"$state"
 [[ $head =~ ^[0-9a-f]{40}$ ]] || die "could not read the head commit of #$pr"
+[[ $held == false ]] || die "#$pr is labelled hold; not merging. Remove the label to release it."
 
 checks=$(gh pr checks "$pr" ${repo[@]+"${repo[@]}"} --json name -q length 2>/dev/null || echo 0)
 ((checks > 0)) || die "#$pr has no checks on ${head:0:8}; not merging. Retry once CI has started."
