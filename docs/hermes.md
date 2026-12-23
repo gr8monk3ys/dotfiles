@@ -14,7 +14,7 @@ four keys below through `hermes config set` and leaves the rest alone.
 | Key | Value | Why |
 | --- | --- | --- |
 | `model.provider` | `custom` | any OpenAI-compatible endpoint (`ollama` is an alias of it) |
-| `model.base_url` | `http://127.0.0.1:11434/v1` | Ollama's OpenAI-compatible API |
+| `model.base_url` | `http://127.0.0.1:11434/v1` | Ollama's OpenAI-compatible API; override with `HERMES_BASE_URL` |
 | `model.default` | `gpt-oss:20b` | fits a 16GB+ GPU or an M-series Mac with 24GB+; override with `HERMES_MODEL` |
 | `model.ollama_num_ctx` | `65536` | Hermes needs at least a 64K context; without this Ollama serves 2048 |
 

@@ -176,6 +176,7 @@ Commands you re-run routinely.
 | `make verify` | Full repo verification: linters + validators + tests + containers. |
 | `make clean` | Remove broken symlinks in `~/.config/`. |
 | `make omarchy [apply=1]` | Omarchy only: install the Omarchy rice (the Rice module picks it; Field Notebook by default) and the desktop settings (`omarchy/setup.sh`). Dry run unless `apply=1`. |
+| `make agent-backup [apply=1]` | Local agents for when Claude's limit is reached, Linux box only (`docs/agent-backup.md`). Dry run unless `apply=1`. |
 | `make hermes-offline [apply=1]` | Point Hermes Agent at the local Ollama (`docs/hermes.md`). Dry run unless `apply=1`. |
 | `make claude-sync [apply=1]` | Add the tracked Claude Code marketplaces, plugins and user-scope MCP servers (`bin/claude-sync`). Dry run unless `apply=1`. |
 | `make restore [backup=/path]` | Restore the latest (or a named) `dotfiles-backup` snapshot. |
@@ -322,7 +323,8 @@ Top-level directories, one sentence each.
 - **`install/`** — Package manifests: `Brewfile`, `Caskfile`, `npmfile`, `Rustfile`, `pacmanfile`, `Codefile` (VSCodium extensions), `duti` (macOS file associations).
 - **`test/`** — BATS test suite. Run with `make test`. Pattern: `test_*.bats`, helpers in `test_helper/`.
 - **`.github/`** — `workflows/ci.yml` (`make lint`, BATS on macOS and Ubuntu, the Ubuntu and full-install Arch containers, the curl installer, a macOS fresh install) and `dependabot.yml`. `make verify` before pushing is still the local gate.
-- **`docs/`** — `hermes.md`, `feature-map.md`, ADRs (`adr/`) and `agents/`: notes the engineering skills read.
+- **`agents/`** — `pi/`: the container `bin/pi-box` runs the Pi coding agent in. Not stowed.
+- **`docs/`** — `agent-backup.md`, `hermes.md`, `feature-map.md`, ADRs (`adr/`) and `agents/`: notes the engineering skills read.
 - **`omarchy/`** — The Omarchy 4.x layer: the Field Notebook and Monochrome 43 rices (theme, Hyprland module, packages, session scripts), pinned shell plugins, bar layout, idle timeouts, theme hooks, and `setup.sh` (`make omarchy`). Not stowed.
 - **`spicetify/`** — Monochrome 43 Spotify theme, linked into Spicetify by hand (see its README). Not stowed.
 

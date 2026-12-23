@@ -118,6 +118,8 @@ rustup
 docker
 docker-compose
 lazydocker
+socat                                  # Hands the local model's port to the container Pi runs in (`bin/pi-box`).
+tailscale                              # Reaches the Linux box from the phone; homelab's `host/agents.sh` turns it on.
 
 # ============================================================================
 # File & Text Search

@@ -87,7 +87,8 @@ accents. A palette change that is pushed reaches the other machines through thei
 bin/         dotfiles-doctor/update/backup/restore/sync/why, palette, wallpaper, validators
 install/     Brewfile, Caskfile, Caskfile.extra, npmfile, Rustfile, pacmanfile, Codefile, duti
 test/        BATS suite
-docs/        hermes.md, feature map, ADRs, agent notes
+agents/      container for the Pi coding agent (bin/pi-box)
+docs/        agent-backup.md, hermes.md, feature map, ADRs, agent notes
 install.sh   one-line installer
 Makefile     install, link, verify targets (make help)
 ```

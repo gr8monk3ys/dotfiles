@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# pi-box - The Pi coding agent on the local model, inside a container.
+#
+# Pi runs whatever its model writes without asking, so it sees one folder: the
+# one you start it in, at the same path. Not your home directory, SSH keys,
+# GitHub login or the other services on this machine. It can edit and commit;
+# pushing is yours, from outside. It does reach the internet, for packages.
+#
+# Usage:
+#   cd ~/code/some-project && pi-box      # the terminal app
+#   pi-box -p "why does the build fail?"  # one answer, then exit
+#   pi-box --build                        # rebuild the image (new PI_VERSION)
+#
+# Needs docker, socat and ollama-muse.service (homelab, host/agents.sh).
+# PI_BOX_MODEL picks another model from agents/pi/models.json.
+
+set -euo pipefail
+
+self="$(readlink -f "${BASH_SOURCE[0]}")"
+CONTEXT="$(dirname "$(dirname "$self")")/agents/pi"
+readonly IMAGE=pi-box PORT=11435
+MODEL="${PI_BOX_MODEL:-muse-glimmer-1.5:30b}"
+
+die() { printf 'pi-box: %s\n' "$*" >&2; exit 1; }
+
+for tool in docker socat; do
+    command -v "$tool" > /dev/null 2>&1 || die "$tool is not installed (install/pacmanfile)"
+done
+
+if [[ "${1:-}" == --build ]]; then
+    exec docker build --pull -t "$IMAGE" --build-arg "PI_UID=$(id -u)" "$CONTEXT"
+fi
+
+here="$(pwd -P)"
+# Mounting the home directory, or a folder that holds it, would hand over
+# everything the container is there to keep away.
+[[ "$HOME/" != "$here"/* && "$here" != / ]] || die "start it inside a project folder, not in $here"
+docker image inspect "$IMAGE" > /dev/null 2>&1 || die "no image yet: run pi-box --build"
+
+sock="$(mktemp -d)"
+socat "UNIX-LISTEN:$sock/model.sock,fork,mode=600" "TCP:127.0.0.1:$PORT" &
+relay=$!
+trap 'kill "$relay" 2> /dev/null || true; rm -rf "$sock"' EXIT
+
+# Files git runs or obeys on the outside. Without this, a hook written in here
+# would run with your login the next time you commit.
+guard=()
+if [[ -d .git ]]; then
+    mkdir -p .git/hooks
+    guard=(-v "$here/.git/hooks:$here/.git/hooks:ro" -v "$here/.git/config:$here/.git/config:ro")
+fi
+
+tty=()
+[[ -t 0 && -t 1 ]] && tty=(-t)
+docker run --rm -i "${tty[@]}" --init \
+    --cap-drop ALL --security-opt no-new-privileges --pids-limit 1024 \
+    -e "PI_MODEL=$MODEL" -e TERM -e COLORTERM \
+    -v "$here:$here" "${guard[@]}" -w "$here" \
+    -v "$sock:/run/model" \
+    -v pi-box-home:/pi \
+    -v "$CONTEXT/models.json:/pi/agent/models.json:ro" \
+    "$IMAGE" "$@"
