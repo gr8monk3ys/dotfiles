@@ -25,7 +25,7 @@ export XDG_CONFIG_HOME = $(HOME)/.config
 export STOW_DIR = $(DOTFILES_DIR)
 
 .PHONY: all macos arch link unlink link-dry-run test test-setup lint verify \
-        verify-config-live verify-shellcheck verify-markdown verify-stale-refs verify-doc-links verify-tests \
+        verify-config-live verify-shellcheck verify-markdown verify-secrets verify-stale-refs verify-doc-links verify-tests \
         doctor init update backup firefox claude-themes claude-sync hermes-offline omarchy worktree-add worktree-list worktree-remove worktree-prune \
         backup-compress backup-cleanup bench-shell daily clean restore restore-zshenv brew-update brew-cleanup \
         brew git packages-macos packages-arch core-macos core-arch \
@@ -193,12 +193,12 @@ test-setup:
 # The static checks: no bats, no packages, nothing platform-specific. CI's Lint
 # job runs exactly this. `verify:` lists the same targets rather than `lint`,
 # because bin/ci-summary reports each prerequisite of `verify:` by name.
-lint: verify-shellcheck verify-markdown verify-stale-refs verify-doc-links
+lint: verify-shellcheck verify-markdown verify-secrets verify-stale-refs verify-doc-links
 
 # No separate syntax or shell-surface steps: shellcheck parses every bin/
 # script, and the suite (verify-tests) parses and sources the zsh surface.
 # Both used to run here as well, so each check ran two or three times.
-verify: verify-shellcheck verify-markdown verify-stale-refs verify-doc-links verify-tests verify-docker
+verify: verify-shellcheck verify-markdown verify-secrets verify-stale-refs verify-doc-links verify-tests verify-docker
 	@echo "✓ Verification complete"
 
 # The containers are the only local checks that run a platform's real `make`
@@ -272,6 +272,21 @@ verify-markdown:
 		echo "markdownlint not found, and CI requires it"; exit 1; \
 	else \
 		echo "⚠️  markdownlint not found; SKIPPED (CI runs it — npm i -g markdownlint-cli)"; \
+	fi
+
+# Scans the commits behind HEAD, not just its tree: a secret that was committed
+# and then deleted is still public. `gitleaks version` rather than `command -v`,
+# which a version-manager shim satisfies with no gitleaks behind it.
+verify-secrets:
+	@echo "Scanning the git history for secrets..."
+	@if [ -n "$(call truthy,$(SKIP_LINTERS))" ]; then \
+		echo "Skipping gitleaks (SKIP_LINTERS set)"; \
+	elif gitleaks version >/dev/null 2>&1; then \
+		gitleaks git --no-banner --redact --verbose --log-opts=HEAD .; \
+	elif [ -n "$(call truthy,$(CI))" ]; then \
+		echo "gitleaks not found, and CI requires it"; exit 1; \
+	else \
+		echo "⚠️  gitleaks not found; SKIPPED (CI runs it — brew install gitleaks)"; \
 	fi
 
 # Not in `make verify`: the probes assert on discovery variables a login
@@ -556,7 +571,7 @@ help:
 	@echo "  SKIP_DOCKER=1           - Skip both container tests in make verify"
 	@echo "  SKIP_ARCH_DOCKER=1      - Skip only the Arch container (slow under"
 	@echo "                          amd64 emulation on Apple Silicon; CI still runs it)"
-	@echo "  SKIP_LINTERS=1          - Skip shellcheck/markdownlint in make verify"
+	@echo "  SKIP_LINTERS=1          - Skip shellcheck/markdownlint/gitleaks in make verify"
 	@echo "  BATS_REPORT_DIR=dir     - make test also writes bats.tap, junit report.xml"
 	@echo "                          and property-test seeds there (CI's report)"
 	@echo "  PROP_CASES=n            - Inputs per property test (default 40)"

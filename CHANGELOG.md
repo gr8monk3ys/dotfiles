@@ -11,6 +11,8 @@ Everything since 1.0.0 (2025-10-24), by theme.
 
 ### Added
 
+- `make verify-secrets`, in `make lint` and `make verify`: gitleaks over the commits behind `HEAD`, pinned by version and checksum in CI. Nothing had scanned for secrets since `.pre-commit-config.yaml` was removed
+
 - `bin/dotfiles-link`: the steps behind `make link` — `~/.zshenv`, `stow` of `.config/`, `~/.ssh` and its Include, `~/.local/runtime` — as one dry-run-by-default script on `bin/lib/plan.sh`, so the dry run and the real run can no longer disagree. `test/test_dotfiles_link.bats` covers it against a fixture HOME
 
 - `bin/link`: `link` (dry run), `link apply`, `link undo`, in front of `bin/dotfiles-link`. `make unlink` is `link undo` on the same plan engine, so it previews like the rest and only removes a `~/.zshenv` that is this checkout's link. **Tool-owned** config dirs (`cava`, `mpd`) are linked unfolded, so a tool's own writes stay out of the checkout; a folded link from an older `make link` is unfolded in place. The dry run now prints exactly the real run's lines, `would` for `do`, including each stow operation

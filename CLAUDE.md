@@ -41,8 +41,8 @@ them every time, not only when one happens to trigger:
 - `make link` / `make link-dry-run` / `make unlink` — `bin/link`
   apply/dry-run/undo (stow, `.zshenv`, SSH Include, tool-owned dirs). Links
   only; installs nothing but stow.
-- `make verify` — the gate: shell syntax, shellcheck, markdownlint, shell-surface
-  tests, stale-ref grep, doc-link, tool-catalog and doctor-tool validators, BATS,
+- `make verify` — the gate: shell syntax, shellcheck, markdownlint, gitleaks,
+  shell-surface tests, stale-ref grep, doc-link, tool-catalog and doctor-tool validators, BATS,
   and a Docker fresh-install (`SKIP_DOCKER=1`, `SKIP_LINTERS=1` to skip parts).
   It is a superset of CI. `make test` is just BATS (`bats test`).
 - CI (`.github/workflows/ci.yml`) runs the same make targets, each once, plus
