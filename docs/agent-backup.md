@@ -27,9 +27,9 @@ there are any.
 
 ## Your steps, once
 
-1. Make room: the model is a 19 GB download, and the installer wants 24 GB
-   free. `df -h ~` shows it; `docker system df` and `ollama list` show the
-   usual suspects.
+1. Check for space with `df -h ~`. If the model is already here
+   (`curl -s http://127.0.0.1:11435/api/tags` names it), 3 GB is plenty. If
+   not, it is a 19 GB download and the installer wants 24 GB free.
 2. Run the command above. It asks for your password for Tailscale.
 3. Sign in to Tailscale: `sudo tailscale up`, then open the link it prints.
    Install Tailscale on the phone and sign in to the same account.
