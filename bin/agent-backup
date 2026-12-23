@@ -30,11 +30,11 @@ readonly MUSE=muse-glimmer-1.5:30b MUSE_URL=http://127.0.0.1:11435/v1
 HOMELAB_DIR="${HOMELAB_DIR:-$HOME/code/homelab}"
 ORCHESTRATOR_DIR="${ORCHESTRATOR_DIR:-$HOME/code/_orchestrator-automation}"
 LOCAL_BIN="$HOME/.local/bin"
-TODO=()
+LEFT=()
 
 usage() { sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; }
 has() { command -v "$1" > /dev/null 2>&1; }
-todo() { TODO+=("$*"); warn "$*"; }
+todo() { LEFT+=("$*"); warn "$*"; }
 
 services() {
     echo "Services"
@@ -44,7 +44,7 @@ services() {
         return
     fi
     ((APPLY)) && args=()
-    "$agents" "${args[@]}" || TODO+=("the TODO lines under Services")
+    "$agents" "${args[@]}" || LEFT+=("the NEEDS YOU lines under Services")
 }
 
 pi_box() {
@@ -144,9 +144,9 @@ main() {
 
     echo
     plan_summary
-    ((${#TODO[@]} == 0)) && return 0
+    ((${#LEFT[@]} == 0)) && return 0
     echo "Still to do:"
-    printf '  - %s\n' "${TODO[@]}"
+    printf '  - %s\n' "${LEFT[@]}"
     return 1
 }
 
