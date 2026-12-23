@@ -63,6 +63,14 @@ teardown() {
     [[ ! -e "$STUB_LOG" ]]
 }
 
+@test "pi-box refuses the home directory when \$HOME is a link to it" {
+    ln -s "$HOME" "$TEST_TEMP_DIR/home-link"
+    cd "$HOME"
+    HOME="$TEST_TEMP_DIR/home-link" run "$SCRIPT" -p hi
+    assert_failure
+    assert_output --partial "inside a project folder"
+}
+
 @test "pi-box says how to build a missing image" {
     cd "$PROJECT"
     NO_IMAGE=1 run "$SCRIPT" -p hi

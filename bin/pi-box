@@ -32,9 +32,10 @@ if [[ "${1:-}" == --build ]]; then
 fi
 
 here="$(pwd -P)"
+home="$(cd "$HOME" && pwd -P)"  # the home directory may itself be a link
 # Mounting the home directory, or a folder that holds it, would hand over
 # everything the container is there to keep away.
-[[ "$HOME/" != "$here"/* && "$here" != / ]] || die "start it inside a project folder, not in $here"
+[[ "$home/" != "$here"/* && "$here" != / ]] || die "start it inside a project folder, not in $here"
 docker image inspect "$IMAGE" > /dev/null 2>&1 || die "no image yet: run pi-box --build"
 
 sock="$(mktemp -d)"
@@ -42,20 +43,19 @@ socat "UNIX-LISTEN:$sock/model.sock,fork,mode=600" "TCP:127.0.0.1:$PORT" &
 relay=$!
 trap 'kill "$relay" 2> /dev/null || true; rm -rf "$sock"' EXIT
 
+args=(--rm -i)
 # Files git runs or obeys on the outside. Without this, a hook written in here
 # would run with your login the next time you commit.
-guard=()
 if [[ -d .git ]]; then
     mkdir -p .git/hooks
-    guard=(-v "$here/.git/hooks:$here/.git/hooks:ro" -v "$here/.git/config:$here/.git/config:ro")
+    args+=(-v "$here/.git/hooks:$here/.git/hooks:ro" -v "$here/.git/config:$here/.git/config:ro")
 fi
 
-tty=()
-[[ -t 0 && -t 1 ]] && tty=(-t)
-docker run --rm -i "${tty[@]}" --init \
+[[ -t 0 && -t 1 ]] && args+=(-t)
+docker run "${args[@]}" --init \
     --cap-drop ALL --security-opt no-new-privileges --pids-limit 1024 \
     -e "PI_MODEL=$MODEL" -e TERM -e COLORTERM \
-    -v "$here:$here" "${guard[@]}" -w "$here" \
+    -v "$here:$here" -w "$here" \
     -v "$sock:/run/model" \
     -v pi-box-home:/pi \
     -v "$CONTEXT/models.json:/pi/agent/models.json:ro" \
