@@ -9,16 +9,32 @@ rice whose Omarchy half lives in `omarchy/` at the repo root.
 - **Calendar** — date and time display (right side)
 - **Apple menu** — popup with System Settings, Activity Monitor, Lock Screen
 
-## Design (Monochrome 43, the default)
+## Design (Field Notebook, the default)
 
-- **Position:** a slim (28pt) flat pure-black strip flush with the top edge
-- **Colors:** white on black, an inverted active workspace, colour only for
-  warning/error (from
-  [`.config/palette/monochrome-43.conf`](../palette/monochrome-43.conf))
-- **Font:** JetBrainsMono Nerd Font (the one Ghostty uses)
+Dark paper with green accents over the tracked Monet, as on Omarchy.
+
+- **Position:** a slim (28pt) flat strip flush with the top edge
+- **Colors:** from
+  [`.config/palette/field-notebook.conf`](../palette/field-notebook.conf)
+- **Font:** BlexMono Nerd Font (the one Ghostty uses)
+
+It needs `font-blex-mono-nerd-font` (in `install/`). `bin/rice-apply`
+repaints the bar, the borders and the wallpaper after a change.
 
 AeroSpace's gaps (`inner` 4, `outer` 8, `outer.top` 36 = 28 + 8) are sized
 for this bar.
+
+## Monochrome 43 (opt in)
+
+The same slim bar in white on black, with an inverted active workspace and
+colour only for warning and error:
+
+```bash
+echo monochrome-43 > ~/.config/palette/rice.local
+~/.dotfiles/bin/rice-apply
+```
+
+Delete the file to go back.
 
 ## danse (opt back in)
 

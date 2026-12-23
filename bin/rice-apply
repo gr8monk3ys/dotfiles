@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# rice-apply - Repaint the running desktop with this machine's rice.
+#
+# New shells and newly opened apps read the rice themselves; what is already on
+# screen does not. dotfiles-sync and dotfiles-update run this after a pull, so
+# a look changed on one machine shows up on the other.
+#
+# Usage: rice-apply
+#
+# On Omarchy it only acts when one of the rices is the current theme: a stock
+# theme picked by hand stays.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+CONFIG="$SCRIPT_DIR/../.config"
+# shellcheck source=../.config/palette/rice.sh
+. "$CONFIG/palette/rice.sh"
+rice_select
+
+have() { command -v "$1" > /dev/null 2>&1; }
+
+status=0
+step() { "$@" || { echo "rice-apply: '$*' failed" >&2; status=1; }; }
+
+# Repaint Spotify, on a machine that has set Spicetify up. -n leaves a running
+# Spotify alone: it shows the new colours the next time it opens. A Spotify
+# update throws the theme and the backup away, hence the second try.
+spotify_theme() {
+    local theme="$SCRIPT_DIR/../spicetify/Themes/$RICE" conf themes scheme
+    have spicetify && [[ -d "$theme" ]] || return 0
+    conf="${XDG_CONFIG_HOME:-$HOME/.config}/spicetify/config-xpui.ini"
+    [[ -f "$conf" ]] || return 0
+    themes="$(dirname "$conf")/Themes"
+    if [[ ! -e "$themes/$RICE" ]]; then
+        ln -s "$(cd "$theme" && pwd)" "$themes/$RICE" || return 1
+    fi
+    scheme="$(sed -n 's/^\[\(.*\)\]$/\1/p' "$theme/color.ini" | head -n 1)"
+    spicetify -q config current_theme "$RICE" color_scheme "$scheme" || return 1
+    spicetify -q -n apply || spicetify -q -n backup apply
+}
+
+case "$RICE_PLATFORM" in
+    macos)
+        if have sketchybar; then step sketchybar --reload; fi
+        # Run while borders is up, this updates it in place and returns.
+        if have borders && pgrep -x borders > /dev/null; then
+            step bash "$CONFIG/borders/bordersrc"
+        fi
+        step "$SCRIPT_DIR/wallpaper"
+        step spotify_theme
+        ;;
+    omarchy)
+        current="$(omarchy theme current | tr '[:upper:] ' '[:lower:]-')"
+        if rice_available "$current" omarchy; then
+            backgrounds="$SCRIPT_DIR/../omarchy/rices/$RICE/backgrounds"
+            dir="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/themes/$RICE/backgrounds"
+            if [[ -x "$backgrounds" ]] && ! "$backgrounds" --check "$dir"; then
+                step "$backgrounds" "$dir"
+            fi
+            # Setting the theme that is already on moves to its next wallpaper;
+            # refreshing it keeps the one on screen.
+            if [[ "$current" == "$RICE" ]]; then
+                step omarchy theme refresh
+            else
+                step omarchy theme set "$RICE"
+            fi
+            step omarchy restart terminal
+            step spotify_theme
+        else
+            echo "rice-apply: keeping the '$current' theme"
+        fi
+        ;;
+    *)
+        echo "rice-apply: no desktop to repaint on this platform"
+        ;;
+esac
+
+exit "$status"

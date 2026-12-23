@@ -4,7 +4,11 @@ Console audio visualiser.
 
 ## Theme
 
-[`config`](config), the default, is Monochrome 43: a grey-to-white gradient
+The default rice is Field Notebook. On macOS `.zshrc` aliases `cava` to
+[`field-notebook`](field-notebook); on Omarchy the config is rendered from the
+Omarchy theme.
+
+[`config`](config), which plain `cava` reads, is Monochrome 43: a grey-to-white gradient
 from [`.config/palette/monochrome-43.conf`](../palette/monochrome-43.conf)
 with [43PR/dotfiles](https://github.com/43PR/dotfiles) (MIT)'s fixed
 sensitivity. It leaves `[input] method` unset so each platform's build picks

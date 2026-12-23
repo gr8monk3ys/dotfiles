@@ -59,3 +59,4 @@ cask "spotify"                         # Spotify client (themed by spicetify-cli
 # ============================================================================
 cask "font-jetbrains-mono-nerd-font"   # JetBrains Mono Nerd Font (Ghostty's font)
 cask "font-fira-code-nerd-font"        # Fira Code Nerd Font (ligature support)
+cask "font-blex-mono-nerd-font"        # BlexMono Nerd Font (IBM Plex Mono): Ghostty, SketchyBar, wallpaper plates

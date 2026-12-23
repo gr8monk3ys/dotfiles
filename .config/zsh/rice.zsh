@@ -60,9 +60,11 @@ zellij() {
 }
 zathura() { command zathura -c "$_rice_cfg/zathura/rices/$DOTFILES_RICE" "$@"; }
 
-# fastfetch and cava have danse variants beside their Monochrome 43 defaults.
+# fastfetch and cava keep their other rices beside their Monochrome 43 defaults.
 # On Omarchy cava's config is rendered from the Omarchy theme instead.
 if [[ "$DOTFILES_RICE" == danse ]]; then
   alias fastfetch="fastfetch -c $_rice_cfg/fastfetch/danse.jsonc"
   alias cava="cava -p $_rice_cfg/cava/danse"
+elif [[ "$DOTFILES_RICE" == field-notebook && "$RICE_PLATFORM" == macos ]]; then
+  alias cava="cava -p $_rice_cfg/cava/field-notebook"
 fi

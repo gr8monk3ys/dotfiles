@@ -53,12 +53,12 @@ def load_theme():
     except Exception:
         c = {}
     pick = lambda k, d: hexrgb(c[k]) if isinstance(c.get(k), str) and re.match(r"^#[0-9a-fA-F]{6}$", c[k]) else hexrgb(d)
-    bg, acc = pick("background", "#111317"), pick("accent", "#42a979")
+    bg, acc = pick("background", "#111614"), pick("accent", "#6fce9a")
     return {
-        "fg": pick("foreground", "#eceef1"), "bright": pick("bright_foreground", "#fafafa"),
-        "muted": pick("muted", "#767c87"), "accent": acc, "bg": bg,
-        "track": mix(bg, pick("foreground", "#eceef1"), 0.18),
-        "low": pick("blue", "#93a0ee"), "mid": acc, "high": pick("magenta", "#e09cbd"),
+        "fg": pick("foreground", "#f2f9f3"), "bright": pick("bright_foreground", "#fcfefc"),
+        "muted": pick("muted", "#78a189"), "accent": acc, "bg": bg,
+        "track": mix(bg, pick("foreground", "#f2f9f3"), 0.18),
+        "low": pick("muted", "#78a189"), "mid": acc, "high": pick("bright_foreground", "#fcfefc"),
     }
 
 

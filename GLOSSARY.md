@@ -135,13 +135,13 @@ Which kinds a caller cares about is that caller's policy, not the module's:
 ## Rice
 
 One whole desktop look: colours, Hyprland or SketchyBar styling, wallpapers,
-and the apps and scripts that carry it. The rices are `monochrome-43`
-(macOS and Omarchy), `danse` (macOS) and `field-notebook` (Omarchy).
+and the apps and scripts that carry it. The rices are `field-notebook` and
+`monochrome-43` (macOS and Omarchy) and `danse` (macOS).
 
 Which rice a machine shows is answered only by the Rice module,
 `.config/palette/rice.sh` (sourced, POSIX sh): the one word in the gitignored
-`~/.config/palette/rice.local`, else the platform default (`monochrome-43`
-on macOS, `field-notebook` on Omarchy). A rice that does not ship on the
+`~/.config/palette/rice.local`, else the default, `field-notebook` on every
+machine (ADR 0004). A rice that does not ship on the
 platform is treated as unset. The module detects the platform itself
 (`rice_platform`; `RICE_PLATFORM` overrides it), so every caller that asks
 gets the rice the desktop shows. A rice's palette is `palette/<rice>.conf`.

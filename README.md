@@ -73,12 +73,13 @@ or [docs/TOOLS.md](docs/TOOLS.md).
 Everything is themed from one place. [`.config/palette/`](.config/palette/)
 holds the palettes, one per **rice** (a whole desktop look), and every
 themed tool wears the active rice: the desktop, Ghostty, the prompt, Neovim
-and the CLI tools alike. On macOS the default is **Monochrome 43** — black
-ground, white text, greys for structure, colour only where it means
-something; on Omarchy it is **Field Notebook** — night paper and one
-forest-green pen. `danse` (OneDark, tuned to Matisse's _La Danse_, which
-`bin/wallpaper` composes into a desktop background) is one word in
-`~/.config/palette/rice.local` away on macOS.
+and the CLI tools alike. The default on macOS and Omarchy is **Field
+Notebook**, lscaturchio.xyz at night: smoked glass over a Monet, with green
+accents. A palette change that is pushed reaches the other machines through their daily
+`make sync-install` job. **Monochrome 43** (black, white and greys) and
+`danse` (OneDark, tuned to Matisse's _La Danse_, which
+`bin/wallpaper` composes into a desktop background) are one word in
+`~/.config/palette/rice.local` away.
 
 ## Layout
 

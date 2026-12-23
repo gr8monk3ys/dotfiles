@@ -6,9 +6,9 @@
 [delta "rice-danse"]
 	syntax-theme = danse
 	plus-style = "syntax #2d3b2d"
-	plus-emph-style = "syntax #98c379"
+	plus-emph-style = "#282c34 #98c379"
 	minus-style = "syntax #3b2d2d"
-	minus-emph-style = "syntax #e06a51"
+	minus-emph-style = "#282c34 #e06a51"
 	line-numbers-minus-style = "#e06a51"
 	line-numbers-plus-style = "#98c379"
 	line-numbers-zero-style = "#5c6370"

@@ -11,7 +11,7 @@ Omarchy alike.
   mode — its author wound down active development. Its look is easy to get
   here without it.
 
-## The default: Monochrome 43 powerline
+## Monochrome 43 powerline (opt in)
 
 [`starship.toml`](starship.toml) is a two-line powerline prompt in the
 Monochrome 43 palette ([`.config/palette/monochrome-43.conf`](../palette/monochrome-43.conf)):
@@ -44,8 +44,8 @@ prompt.
 
 | File | What | Selected by |
 | --- | --- | --- |
-| [`danse.toml`](danse.toml) | the previous default: the lean p10k layout (`user@host dir git duration` / `venv ❯`) in the danse palette | `danse` in `~/.config/palette/rice.local` (see `.config/zsh/rice.zsh`) |
-| [`field-notebook.toml`](field-notebook.toml) | the same lean layout in Field Notebook colours | the Field Notebook rice (the Omarchy default) |
+| [`danse.toml`](danse.toml) | the lean p10k layout (`user@host dir git duration` / `venv ❯`) in the danse palette | `danse` in `~/.config/palette/rice.local` (see `.config/zsh/rice.zsh`) |
+| [`field-notebook.toml`](field-notebook.toml) | the same lean layout in Field Notebook colours | the Field Notebook rice, the default on macOS and Omarchy |
 
 `danse.toml` and `field-notebook.toml` are rendered by `bin/rice-themes`
 from `.config/palette/templates/starship.toml`; edit that, not them.

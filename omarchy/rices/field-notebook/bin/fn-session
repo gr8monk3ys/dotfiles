@@ -32,7 +32,7 @@ open() {
   local extra=()
   while [[ $1 != -- ]]; do extra+=("$1"); shift; done; shift
   launch "$class" "$WS" ghostty --gtk-single-instance=false --class="$class" --title="$title" \
-    --background-opacity=0.55 --window-decoration=none --working-directory="$HOME" "${extra[@]}" -e "$@"
+    --window-decoration=none --working-directory="$HOME" "${extra[@]}" -e "$@"
 }
 
 # launch <class> <workspace> <command...>: start an app unless a window of

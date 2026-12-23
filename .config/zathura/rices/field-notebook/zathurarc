@@ -29,37 +29,37 @@ set guioptions ""
 set font "inconsolata 15"
 
 # Colours: the field-notebook palette's ground, text and status colours.
-set default-bg "#0d0f12"
-set default-fg "#eceef1"
+set default-bg "#0d1110"
+set default-fg "#f2f9f3"
 
-set statusbar-fg "#eceef1"
-set statusbar-bg "#292c32"
+set statusbar-fg "#f2f9f3"
+set statusbar-bg "#3c5d4c"
 
-set inputbar-bg "#111317"
-set inputbar-fg "#eceef1"
+set inputbar-bg "#111614"
+set inputbar-fg "#f2f9f3"
 
-set notification-error-bg "#e87c7c"
-set notification-error-fg "#0d0f12"
+set notification-error-bg "#e87d7d"
+set notification-error-fg "#0d1110"
 
-set notification-warning-bg "#e8c56f"
-set notification-warning-fg "#0d0f12"
+set notification-warning-bg "#e6cf8b"
+set notification-warning-fg "#0d1110"
 
-set highlight-color "#e8c56f"
-set highlight-active-color "#93a0ee"
+set highlight-color "#e6cf8b"
+set highlight-active-color "#8cc4cf"
 
-set completion-highlight-fg "#0d0f12"
-set completion-highlight-bg "#93a0ee"
+set completion-highlight-fg "#0d1110"
+set completion-highlight-bg "#8cc4cf"
 
-set completion-bg "#111317"
-set completion-fg "#eceef1"
+set completion-bg "#111614"
+set completion-fg "#f2f9f3"
 
-set notification-bg "#42a979"
-set notification-fg "#0d0f12"
+set notification-bg "#81bba0"
+set notification-fg "#0d1110"
 
 # Pages are drawn in the palette's ground and text colours.
 set recolor "true"
-set recolor-lightcolor "#0d0f12"
-set recolor-darkcolor "#eceef1"
+set recolor-lightcolor "#0d1110"
+set recolor-darkcolor "#f2f9f3"
 set recolor-reverse-video "true"
 set recolor-keephue "true"
 

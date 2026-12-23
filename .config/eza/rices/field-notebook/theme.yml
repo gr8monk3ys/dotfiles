@@ -6,130 +6,130 @@
 # File types
 filetype:
   normal:
-    foreground: "#eceef1"
+    foreground: "#f2f9f3"
   directory:
-    foreground: "#93a0ee"
+    foreground: "#8cc4cf"
     bold: true
   symlink:
-    foreground: "#5fb3a1"
+    foreground: "#8fd6bd"
   executable:
-    foreground: "#42a979"
+    foreground: "#81bba0"
     bold: true
   pipe:
-    foreground: "#e8c56f"
+    foreground: "#e6cf8b"
   socket:
-    foreground: "#e09cbd"
+    foreground: "#c3cfa6"
   block_device:
-    foreground: "#e8c56f"
+    foreground: "#e6cf8b"
   char_device:
-    foreground: "#e8c56f"
+    foreground: "#e6cf8b"
   special:
-    foreground: "#e08d55"
+    foreground: "#e5a66b"
 
 # Permissions
 permissions:
   user_read:
-    foreground: "#42a979"
+    foreground: "#81bba0"
   user_write:
-    foreground: "#e8c56f"
+    foreground: "#e6cf8b"
   user_execute_file:
-    foreground: "#e87c7c"
+    foreground: "#e87d7d"
   user_execute_other:
-    foreground: "#e87c7c"
+    foreground: "#e87d7d"
   group_read:
-    foreground: "#42a979"
+    foreground: "#81bba0"
   group_write:
-    foreground: "#e8c56f"
+    foreground: "#e6cf8b"
   group_execute:
-    foreground: "#e87c7c"
+    foreground: "#e87d7d"
   other_read:
-    foreground: "#42a979"
+    foreground: "#81bba0"
   other_write:
-    foreground: "#e8c56f"
+    foreground: "#e6cf8b"
   other_execute:
-    foreground: "#e87c7c"
+    foreground: "#e87d7d"
   special_user_file:
-    foreground: "#e09cbd"
+    foreground: "#c3cfa6"
   special_other:
-    foreground: "#e09cbd"
+    foreground: "#c3cfa6"
   attribute:
-    foreground: "#767c87"
+    foreground: "#78a189"
 
 # File sizes
 size:
   number:
-    foreground: "#42a979"
+    foreground: "#81bba0"
   unit:
-    foreground: "#5fb3a1"
+    foreground: "#8fd6bd"
   major:
-    foreground: "#42a979"
+    foreground: "#81bba0"
   minor:
-    foreground: "#5fb3a1"
+    foreground: "#8fd6bd"
 
 # Owners
 users:
   user_you:
-    foreground: "#e8c56f"
+    foreground: "#e6cf8b"
     bold: true
   user_other:
-    foreground: "#eceef1"
+    foreground: "#f2f9f3"
   group_yours:
-    foreground: "#e09cbd"
+    foreground: "#c3cfa6"
   group_other:
-    foreground: "#767c87"
+    foreground: "#78a189"
 
 # Date/time
 date:
   hour_old:
-    foreground: "#42a979"
+    foreground: "#81bba0"
   day_old:
-    foreground: "#93a0ee"
+    foreground: "#8cc4cf"
   older:
-    foreground: "#767c87"
+    foreground: "#78a189"
 
 # Git status
 git:
   new:
-    foreground: "#42a979"
+    foreground: "#81bba0"
     bold: true
   modified:
-    foreground: "#e8c56f"
+    foreground: "#e6cf8b"
   deleted:
-    foreground: "#e87c7c"
+    foreground: "#e87d7d"
   renamed:
-    foreground: "#e09cbd"
+    foreground: "#c3cfa6"
   ignored:
-    foreground: "#767c87"
+    foreground: "#78a189"
   conflicted:
-    foreground: "#e87c7c"
+    foreground: "#e87d7d"
     bold: true
 
 # Links
 links:
   normal:
-    foreground: "#e09cbd"
+    foreground: "#c3cfa6"
   multi:
-    foreground: "#5fb3a1"
+    foreground: "#8fd6bd"
 
 # Punctuation
 punctuation:
-  foreground: "#767c87"
+  foreground: "#78a189"
 
 # Control characters
 control:
-  foreground: "#e87c7c"
+  foreground: "#e87d7d"
 
 # Broken symlinks
 broken_symlink:
-  foreground: "#e87c7c"
+  foreground: "#e87d7d"
   bold: true
 
 # Git repo header
 git_repo:
   branch:
-    foreground: "#e09cbd"
+    foreground: "#c3cfa6"
     bold: true
   clean:
-    foreground: "#42a979"
+    foreground: "#81bba0"
   dirty:
-    foreground: "#e8c56f"
+    foreground: "#e6cf8b"

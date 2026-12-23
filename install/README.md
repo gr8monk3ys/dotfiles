@@ -42,7 +42,8 @@ Applied by `make cask-apps`, which runs as part of `make macos`.
 - **Development**: vscodium, docker-desktop
 - **Notes / security / sync**: obsidian, keepassxc, proton-drive
 - **Music**: tidal
-- **Fonts**: font-jetbrains-mono-nerd-font (Ghostty's font), font-fira-code-nerd-font
+- **Fonts**: font-jetbrains-mono-nerd-font (Ghostty's font), font-blex-mono-nerd-font (the
+  field-notebook rice's), font-fira-code-nerd-font
 
 ### [Caskfile.extra](Caskfile.extra)
 

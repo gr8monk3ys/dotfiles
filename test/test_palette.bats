@@ -169,7 +169,7 @@ setup() {
     run diff -q "$DOTFILES_DIR/.config/bat/themes/danse.tmTheme" \
         "$DOTFILES_DIR/.config/bat/themes/field-notebook.tmTheme"
     assert_failure
-    run grep -c "$(PALETTE=field-notebook "$DOTFILES_DIR/bin/palette" get pen)" \
+    run grep -c "$(PALETTE=field-notebook "$DOTFILES_DIR/bin/palette" get sage)" \
         "$DOTFILES_DIR/.config/zsh/rices/field-notebook.zsh"
     assert_success
 }
@@ -201,7 +201,7 @@ setup() {
 @test "role resolves through the rice's map" {
     PALETTE=field-notebook run "$DOTFILES_DIR/bin/palette" role green
     assert_success
-    assert_output "$(PALETTE=field-notebook "$DOTFILES_DIR/bin/palette" get pen)"
+    assert_output "$(PALETTE=field-notebook "$DOTFILES_DIR/bin/palette" get sage)"
     PALETTE=field-notebook run "$DOTFILES_DIR/bin/palette" role nosuchrole
     assert_failure
 }
@@ -230,6 +230,7 @@ danse         .config/cava/danse
 danse         windows/glazewm/config.yaml
 danse         windows/zebar/danse/styles.css
 danse         windows/windows-terminal/danse.json.tpl
+field-notebook .config/ghostty/themes/field-notebook
 monochrome-43 .config/ghostty/themes/monochrome-43
 monochrome-43 .config/btop/themes/monochrome-43.theme
 monochrome-43 .config/cava/config
@@ -245,7 +246,23 @@ THEMES
     assert_success
 }
 
-@test "every colour in the spicetify theme is a monochrome-43 colour" {
+@test "ghostty reads the field-notebook theme: its own green is ANSI slot 2" {
+    command -v ghostty > /dev/null || skip "ghostty not installed"
+    # A fake home: on an Omarchy machine the config's include already paints
+    # the same background, so an unisolated run passes without the theme.
+    home="$(mktemp -d)"
+    mkdir -p "$home/ghostty"
+    ln -s "$DOTFILES_DIR/.config/ghostty/config" "$home/ghostty/config"
+    ln -s "$DOTFILES_DIR/.config/ghostty/glass.conf" "$home/ghostty/glass.conf"
+    ln -s "$DOTFILES_DIR/.config/ghostty/themes" "$home/ghostty/themes"
+    run env HOME="$home" XDG_CONFIG_HOME="$home" ghostty +show-config
+    rm -rf "$home"
+    assert_success
+    assert_output --partial "palette = 2=$(PALETTE=field-notebook "$DOTFILES_DIR/bin/palette" get sage)"
+    assert_output --partial "$(grep "^background-opacity" "$DOTFILES_DIR/.config/ghostty/glass.conf")"
+}
+
+@test "every colour in the hand-written spicetify theme is a monochrome-43 colour" {
     # Spicetify wants bare hex, so the generated-theme check above (which
     # looks for #rrggbb) cannot see these values.
     run bash -c '
@@ -292,10 +309,10 @@ nvim_colours() {
     [[ -d "${XDG_DATA_HOME:-$HOME/.local/share}/nvim/lazy/onedark.nvim" ]] || skip "onedark.nvim not installed"
     for rice in danse field-notebook monochrome-43; do
         role() { PALETTE="$rice" "$DOTFILES_DIR/bin/palette" role "$1"; }
-        # danse keeps onedark's own ground (#282c34, which is danse's bg).
+        # No ground of its own: the terminal's glass has to show through.
         run nvim_colours "$rice"
         assert_success
-        assert_output "$(role bg) $(role vermilion) $(role green)"
+        assert_output "none $(role vermilion) $(role green)"
     done
 }
 
@@ -342,7 +359,7 @@ nvim_colours() {
     XDG_CONFIG_HOME="$xdg" RICE_PLATFORM=omarchy run "$DOTFILES_DIR/bin/palette" get bg
     assert_output "$(PALETTE=field-notebook "$DOTFILES_DIR/bin/palette" get bg)"
     XDG_CONFIG_HOME="$xdg" RICE_PLATFORM=macos run "$DOTFILES_DIR/bin/palette" get bg
-    assert_output "$(PALETTE=monochrome-43 "$DOTFILES_DIR/bin/palette" get bg)"
+    assert_output "$(PALETTE=field-notebook "$DOTFILES_DIR/bin/palette" get bg)"
     echo danse > "$xdg/palette/rice.local"
     XDG_CONFIG_HOME="$xdg" RICE_PLATFORM=macos run "$DOTFILES_DIR/bin/palette" get bg
     assert_output "$(PALETTE=danse "$DOTFILES_DIR/bin/palette" get bg)"

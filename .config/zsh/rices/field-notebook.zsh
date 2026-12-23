@@ -9,29 +9,29 @@
 # Valid commands in the success colour, errors in the error colour, paths
 # underlined in the accent.
 typeset -gA ZSH_HIGHLIGHT_STYLES
-ZSH_HIGHLIGHT_STYLES[command]='fg=#42a979'
-ZSH_HIGHLIGHT_STYLES[builtin]='fg=#42a979'
-ZSH_HIGHLIGHT_STYLES[function]='fg=#42a979'
-ZSH_HIGHLIGHT_STYLES[alias]='fg=#42a979'
-ZSH_HIGHLIGHT_STYLES[precommand]='fg=#42a979,italic'
-ZSH_HIGHLIGHT_STYLES[reserved-word]='fg=#e09cbd'
-ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#e87c7c'
-ZSH_HIGHLIGHT_STYLES[path]='fg=#93a0ee,underline'
-ZSH_HIGHLIGHT_STYLES[globbing]='fg=#5fb3a1'
-ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='fg=#e8c56f'
-ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=#e8c56f'
-ZSH_HIGHLIGHT_STYLES[dollar-double-quoted-argument]='fg=#e08d55'
-ZSH_HIGHLIGHT_STYLES[comment]='fg=#767c87,italic'
-ZSH_HIGHLIGHT_STYLES[redirection]='fg=#e09cbd'
+ZSH_HIGHLIGHT_STYLES[command]='fg=#81bba0'
+ZSH_HIGHLIGHT_STYLES[builtin]='fg=#81bba0'
+ZSH_HIGHLIGHT_STYLES[function]='fg=#81bba0'
+ZSH_HIGHLIGHT_STYLES[alias]='fg=#81bba0'
+ZSH_HIGHLIGHT_STYLES[precommand]='fg=#81bba0,italic'
+ZSH_HIGHLIGHT_STYLES[reserved-word]='fg=#c3cfa6'
+ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#e87d7d'
+ZSH_HIGHLIGHT_STYLES[path]='fg=#8cc4cf,underline'
+ZSH_HIGHLIGHT_STYLES[globbing]='fg=#8fd6bd'
+ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='fg=#e6cf8b'
+ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=#e6cf8b'
+ZSH_HIGHLIGHT_STYLES[dollar-double-quoted-argument]='fg=#e5a66b'
+ZSH_HIGHLIGHT_STYLES[comment]='fg=#78a189,italic'
+ZSH_HIGHLIGHT_STYLES[redirection]='fg=#c3cfa6'
 
 # The ghost text after the cursor: the comment colour, like a code comment.
-ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#767c87'
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#78a189'
 
 # fzf; bg:-1 keeps the terminal's own background so the glass shows through.
-DOTFILES_FZF_COLORS='--color=bg:-1,fg:#eceef1,hl:#93a0ee --color=bg+:#292c32,fg+:#eceef1,hl+:#93a0ee --color=prompt:#42a979,pointer:#e09cbd,marker:#42a979 --color=info:#e8c56f,spinner:#5fb3a1,header:#5fb3a1,border:#767c87'
+DOTFILES_FZF_COLORS='--color=bg:-1,fg:#f2f9f3,hl:#8cc4cf --color=bg+:#3c5d4c,fg+:#f2f9f3,hl+:#8cc4cf --color=prompt:#81bba0,pointer:#c3cfa6,marker:#81bba0 --color=info:#e6cf8b,spinner:#8fd6bd,header:#8fd6bd,border:#78a189'
 
 # eza: EZA_COLORS is what every eza build honours (Homebrew's ignores
 # theme.yml), so the theme is expressed here too, as SGR truecolor triples.
 # Keys: di=dir ln=symlink ex=executable pi=pipe so=socket bd/cd=devices
 #       fi=file u*=permission bits g*=git status da=date uu/gu=user/group
-export EZA_COLORS="di=38;2;147;160;238:ln=38;2;95;179;161:ex=38;2;66;169;121:pi=38;2;232;197;111:so=38;2;224;156;189:bd=38;2;232;197;111:cd=38;2;232;197;111:fi=38;2;236;238;241:ur=38;2;232;197;111:uw=38;2;232;124;124:ux=38;2;66;169;121:gm=38;2;66;169;121:ga=38;2;232;197;111:gd=38;2;232;124;124:da=38;2;118;124;135:uu=38;2;236;238;241:gu=38;2;118;124;135"
+export EZA_COLORS="di=38;2;140;196;207:ln=38;2;143;214;189:ex=38;2;129;187;160:pi=38;2;230;207;139:so=38;2;195;207;166:bd=38;2;230;207;139:cd=38;2;230;207;139:fi=38;2;242;249;243:ur=38;2;230;207;139:uw=38;2;232;125;125:ux=38;2;129;187;160:gm=38;2;129;187;160:ga=38;2;230;207;139:gd=38;2;232;125;125:da=38;2;120;161;137:uu=38;2;242;249;243:gu=38;2;120;161;137"

@@ -3,7 +3,7 @@
 System summary. `neofetch`'s replacement, and the thing that ends up in the
 screenshot.
 
-## Monochrome 43 (the default)
+## Monochrome 43 (the layout for every rice but danse)
 
 [`config.jsonc`](config.jsonc) is [43PR/dotfiles](https://github.com/43PR/dotfiles) (MIT)'s boxed layout —
 Hardware and Software sections keyed by grey tree glyphs and Nerd Font icons,

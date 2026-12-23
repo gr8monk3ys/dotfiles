@@ -24,6 +24,9 @@ update_dotfiles() {
     case "$GIT_SYNC_STATE" in
         "$GIT_SYNC_PULLED")
             print_success "Updated successfully ($GIT_SYNC_BEHIND commit(s))"
+            if [[ -x "$DOTFILES_DIR/bin/rice-apply" ]]; then
+                "$DOTFILES_DIR/bin/rice-apply" || print_warn "The desktop was not fully repainted; see above"
+            fi
             ;;
         "$GIT_SYNC_CLEAN_UPTODATE")
             print_success "Already up to date"

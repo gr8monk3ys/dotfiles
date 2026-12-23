@@ -1,0 +1,6 @@
+[Unit]
+Description=Pull the dotfiles and repaint the desktop
+
+[Service]
+Type=oneshot
+ExecStart=__DOTFILES_DIR__/bin/dotfiles-sync

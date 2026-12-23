@@ -25,18 +25,18 @@ the active rice's palette by default; `PALETTE=<name>` picks another
 
 | Palette | Rice | Where |
 | --- | --- | --- |
-| `monochrome-43` | the default on macOS | macOS and Omarchy |
-| `field-notebook` | the default on Omarchy | Omarchy |
+| `field-notebook` | the default everywhere (ADR 0004) | macOS and Omarchy |
+| `monochrome-43` | opt-in | macOS and Omarchy |
 | `danse` | opt-in | macOS; also `windows/` |
 
 ## Choosing the rice
 
 One word in `~/.config/palette/rice.local` (gitignored, per machine), else
-the platform default:
+the default:
 
 ```bash
 echo danse > ~/.config/palette/rice.local   # macOS: opt in to danse
-rm ~/.config/palette/rice.local             # back to the platform default
+rm ~/.config/palette/rice.local             # back to the default
 ```
 
 Then open a new shell (and restart Neovim). Read at start-up by SketchyBar
@@ -44,6 +44,18 @@ Then open a new shell (and restart Neovim). Read at start-up by SketchyBar
 shell (`zsh/rice.zsh`), which points every CLI tool at its rice's file. On
 Omarchy the desktop, Ghostty and btop follow the Omarchy theme instead
 (`make omarchy`). `test/test_rice.bats` boots each reader.
+
+## Changing the look on every machine
+
+The palette is in git, so the repository is what keeps the machines alike:
+
+1. Edit `<rice>.conf` and run `bin/rice-themes render`.
+2. Run `bin/rice-apply` to repaint this machine.
+3. Commit and push. The other machines pull it in their daily
+   `dotfiles-sync` (`make sync-install`) or with `dotfiles-update`, and both
+   run `bin/rice-apply` after a pull.
+
+`rice.local` is per machine and is not synced.
 
 ## Roles and the rendered themes
 
@@ -112,7 +124,7 @@ palette get blue --format raw     # 61afef
 palette export SB                 # SB_BLUE='#61afef' ...
 PALETTE=monochrome-43 palette get fg   # #ffffff
 palette palettes                  # danse, field-notebook, monochrome-43
-PALETTE=field-notebook palette role green   # #42a979 (the pen)
+PALETTE=field-notebook palette role green   # #81bba0 (sage)
 palette roles                     # role<TAB>colour<TAB>hex for the rice
 ```
 

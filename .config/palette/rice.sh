@@ -8,13 +8,14 @@
 #
 # The Rice table (name, where it ships, its palette file):
 #
-#   monochrome-43   macos omarchy   palette/monochrome-43.conf   default on macOS
+#   monochrome-43   macos omarchy   palette/monochrome-43.conf
 #   danse           macos           palette/danse.conf
-#   field-notebook  omarchy         palette/field-notebook.conf  default on Omarchy
+#   field-notebook  macos omarchy   palette/field-notebook.conf  the default
 #
 # Selection: one word in ~/.config/palette/rice.local (gitignored, per
 # machine). A rice that does not ship on the platform asked about, an unknown
-# word, or no file at all gives that platform's default.
+# word, or no file at all gives the default, which is the same rice on every
+# machine: change it in rice_default and all of them follow (ADR 0004).
 #
 # Interface:
 #   rice_select [platform]       sets RICE. No argument: this machine's
@@ -25,7 +26,7 @@
 #                                for anything else) unless it is already set:
 #                                the override for tests and odd machines
 #   rice_available <rice> [platform]   true if <rice> ships there
-#   rice_default [platform]      sets RICE to the platform default
+#   rice_default                 sets RICE to the default
 #   rice_list [platform]         prints the rices, one per line
 #
 # A rice's palette file is palette/<rice>.conf, and its role map (which of
@@ -36,16 +37,13 @@ rice_available() {
     case "$1:${2:-}" in
         monochrome-43:macos | monochrome-43:omarchy | monochrome-43:) return 0 ;;
         danse:macos | danse:) return 0 ;;
-        field-notebook:omarchy | field-notebook:) return 0 ;;
+        field-notebook:macos | field-notebook:omarchy | field-notebook:) return 0 ;;
     esac
     return 1
 }
 
 rice_default() {
-    case "${1:-}" in
-        omarchy) RICE=field-notebook ;;
-        *) RICE=monochrome-43 ;;
-    esac
+    RICE=field-notebook
 }
 
 rice_list() {
@@ -84,5 +82,5 @@ rice_select() {
         read -r RICE < "$_rice_file" || true
     fi
     unset _rice_file
-    rice_available "$RICE" "${1:-}" || rice_default "${1:-}"
+    rice_available "$RICE" "${1:-}" || rice_default
 }

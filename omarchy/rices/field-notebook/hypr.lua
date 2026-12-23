@@ -3,7 +3,7 @@
 -- Loaded from ~/.config/hypr/looknfeel.lua by a require() line that
 -- omarchy/setup.sh appends once; this file is a symlink into the dotfiles.
 -- Border colours come from the active Omarchy theme (field-notebook: the
--- forest-green pen), so they are not set here.
+-- pale green pen), so they are not set here.
 
 -- ── Look ──
 -- Quiet and unhurried, like the site: generous gutters, hairline borders,
@@ -17,7 +17,7 @@ hl.config({
   },
   decoration = {
     rounding = 14,
-    shadow = { enabled = true, range = 30, render_power = 3, color = "rgba(0a0b0dcc)" },
+    shadow = { enabled = true, range = 30, render_power = 3, color = "rgba(080b0acc)" },
   },
 })
 -- Omarchy's own frosted glass. Its Glassy bar and dock toggles load after this
@@ -34,7 +34,8 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "noteboo
 -- Everything gets the frosted look (opacity over the blur above), except
 -- things where see-through would get in the way: games and game streaming,
 -- video/image viewers, creative tools where colour accuracy matters, and
--- call/screen-share windows. Terminals keep Omarchy's own rule.
+-- call/screen-share windows. Terminals draw their own see-through background
+-- (.config/ghostty/glass.conf), so their text stays at full strength.
 local no_glass = table.concat({
   -- games, launchers' game windows, emulators, streaming
   "steam_app_.*", "steam_proton", "gamescope", ".*\\.exe", "Minecraft.*", "org\\.vinegarhq\\.Sober",
@@ -52,7 +53,7 @@ local no_glass = table.concat({
 }, "|")
 -- Browsers stay a touch more solid so pages stay readable.
 o.window({ class = "negative:(" .. no_glass .. "|.*[Ff]irefox.*|zen|librewolf|.*[Cc]hrom(e|ium).*|[Bb]rave.*)", tag = "negative:terminal" },
-  { opacity = "0.88 0.82", tag = "+transparent-window" })
+  { opacity = "0.70 0.66", tag = "+transparent-window" })
 o.window({ class = "(.*[Ff]irefox.*|zen|librewolf|.*[Cc]hrom(e|ium).*|[Bb]rave.*)" },
   { opacity = "0.97 0.93", tag = "+transparent-window" })
 -- Anything fullscreen (a video, a game, a presentation) is fully solid.
@@ -67,8 +68,7 @@ o.window({ title = "Picture[- ]in[- ][Pp]icture" }, { opacity = "1.0 override 1.
 hl.workspace_rule({ workspace = "1", layout = "master" })
 hl.config({ master = { mfact = 0.56, new_status = "slave", new_on_top = false } })
 
--- fn-session gives these panes a see-through background, so the text itself
--- stays at full strength.
+o.transparent_window({ tag = "terminal" }, "1.0 1.0")
 o.transparent_window("^org\\.fieldnotebook\\..*", "1.0 1.0")
 
 -- ── Gallery ──

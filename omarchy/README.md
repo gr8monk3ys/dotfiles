@@ -11,11 +11,11 @@ commands instead. It is this directory's `make link`.
 
 A **Rice** is one desktop look. Which one a machine shows is decided by the
 Rice module, [`.config/palette/rice.sh`](../.config/palette/rice.sh): one
-word in the gitignored `~/.config/palette/rice.local`, else the platform
+word in the gitignored `~/.config/palette/rice.local`, else the
 default. On Omarchy:
 
-- **Field Notebook** (the default): lscaturchio.xyz at night, night paper
-  and one forest-green pen.
+- **Field Notebook** (the default): lscaturchio.xyz at night, smoked glass
+  over a Monet, with green accents.
 - **Monochrome 43**: black, white and greys, after
   [43PR/dotfiles](https://github.com/43PR/dotfiles) (MIT).
 
@@ -28,7 +28,7 @@ plus one line in the Rice module's table.
 | In `rices/<rice>/` | Lands in |
 | --- | --- |
 | `theme/` (`colors.toml`, `icons.theme`) | `~/.config/omarchy/themes/<rice>/` (symlinks) |
-| `backgrounds` (executable, optional) | fills the theme's `backgrounds/` when `backgrounds --check` fails: Field Notebook renders its plates (~35 MB, not tracked); Monochrome 43 copies Vantablack's and fetches 43PR's wallpaper by pinned URL and SHA-256 |
+| `backgrounds` (executable, optional) | fills the theme's `backgrounds/` when `backgrounds --check` fails: Field Notebook copies its Monet and renders its topo plates (~35 MB, not tracked); Monochrome 43 copies Vantablack's and fetches 43PR's wallpaper by pinned URL and SHA-256 |
 | `hypr.lua` | `~/.config/hypr/<rice_with_underscores>.lua` (symlink), loaded by one `require` line in `looknfeel.lua`; another rice's line is removed |
 | `hypr/` (optional) | `~/.config/hypr/` (symlinks); Field Notebook's night-light schedule |
 | `packages.pacman`, `packages.aur` (optional) | `omarchy pkg add` / `omarchy pkg aur add`, missing ones only; read through `bin/manifest list rice-pacman` / `rice-aur` |
@@ -128,14 +128,14 @@ it installed, its bar slot is simply empty.
   vertical slide-fade workspaces — 43PR's `look.lua` values. Border colours
   come from the theme.
 - Bar on the left (`bar.json`).
-- The matching macOS look (SketchyBar, borders, AeroSpace gaps) is the
-  default there too: see
+- The matching macOS look (SketchyBar, borders, AeroSpace gaps) is one word
+  in `rice.local` away on a Mac, where Field Notebook is the default: see
   [`.config/sketchybar/README.md`](../.config/sketchybar/README.md).
 
 ## Not automated
 
-- Field Notebook's own wallpapers under `~/.config/omarchy/backgrounds/`
-  (the Monet and Shishkin paintings) are not tracked; copy them by hand.
+- Wallpapers you add under `~/.config/omarchy/backgrounds/` are not tracked;
+  copy them by hand. Field Notebook's own Monet is tracked.
 - Spotify sign-in for `spotify_player` (its `client_id` in
   `~/.config/spotify-player/app.toml`) is a secret and stays local.
 
@@ -144,5 +144,5 @@ it installed, its bar slot is simply empty.
   profile), the prompt and the CLI tools (bat, delta, eza, fzf, zsh
   highlighting, yazi, atuin, zellij, zathura) follow the active Rice through
   `.config/zsh/rice.zsh` and `bin/rice-themes` (ADR 0003), so on Field
-  Notebook they wear the same night paper and pen.
+  Notebook they wear the same colours.
 - Spotify theming: see [`spicetify/README.md`](../spicetify/README.md).

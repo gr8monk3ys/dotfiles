@@ -20,6 +20,8 @@
 # Placeholders:
 #   {{role}}         #rrggbb
 #   {{role:FORMAT}}  any bin/palette format: raw | 0x | rgb
+#   {{palette.NAME}} a colour by its name in <rice>.conf, for a tool only
+#                    one rice themes; {{palette.NAME:raw}} drops the '#'
 #   {{rice}}         the rice's name
 
 set -euo pipefail
@@ -44,6 +46,12 @@ delta.gitconfig  .config/git/delta/{rice}.gitconfig      all
 zsh.zsh          .config/zsh/rices/{rice}.zsh            all
 zathurarc        .config/zathura/rices/{rice}/zathurarc  all
 starship.toml    .config/starship/{rice}.toml            danse field-notebook
+ghostty          .config/ghostty/themes/{rice}           field-notebook
+btop.theme       .config/btop/themes/{rice}.theme        field-notebook
+cava             .config/cava/{rice}                     field-notebook
+claude.json      .config/claude/themes/lscaturchio.json  field-notebook
+spicetify-color.ini spicetify/Themes/{rice}/color.ini   field-notebook
+omarchy-colors.toml omarchy/rices/{rice}/theme/colors.toml field-notebook
 EOF
 }
 
@@ -64,6 +72,11 @@ sed_script() {
             printf 's/{{%s:%s}}/%s/g\n' "$role" "$fmt" "$value"
         done
     done < <(PALETTE="$rice" "$SCRIPT_DIR/palette" roles)
+    while IFS='|' read -r name hex _; do
+        [[ "$hex" == '#'* ]] || continue
+        printf 's/{{palette.%s}}/%s/g\n' "$name" "$hex"
+        printf 's/{{palette.%s:raw}}/%s/g\n' "$name" "${hex#\#}"
+    done < "$DOTFILES_DIR/.config/palette/$rice.conf"
 }
 
 # render_into <root>: write every target under <root>.
@@ -125,10 +138,10 @@ main() {
         check) cmd_check ;;
         list) cmd_list ;;
         -h | --help)
-            sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'
+            sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'
             ;;
         *)
-            sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//' >&2
+            sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//' >&2
             return 2
             ;;
     esac

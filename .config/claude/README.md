@@ -35,12 +35,12 @@ restart it once.
 A theme sets Claude Code's own colours only. The terminal background and font
 come from the terminal.
 
-### Not from the palette
+### Colours
 
-Every other themed tool here draws from
-[`palette/danse.conf`](../palette/README.md). These two files do not, on
-purpose: they follow the website (accent `#42a979` on `#111317`), not the
-desktop. The site defines no warning, plan-mode or diff colours, so those
+Both follow lscaturchio.xyz (accent `#6fce9a` on `#111614` in the dark one).
+The dark file is rendered from the
+[Field Notebook palette](../palette/README.md) by `bin/rice-themes render`;
+the light one is edited by hand. The site defines no warning, plan-mode or diff colours, so those
 tokens are chosen to sit beside its green. Each file has three fields —
 `name`, `base`, and `overrides` (a map of colour token to `#rrggbb`); a token
 left out falls through to the base preset.
