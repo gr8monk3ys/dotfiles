@@ -34,8 +34,8 @@ in [`test/allowlist/feature-map-internal.txt`](../test/allowlist/feature-map-int
 | Back up current configs | `bin/dotfiles-backup` | `make backup`, `make backup-compress`, `make backup-cleanup` (directly: `bin/dotfiles-backup -c`, `-C`) | writes `~/dotfiles-backup/<timestamp>`; compress adds a `.tar.gz`, cleanup keeps the latest 5 |
 | Restore a backup | `bin/dotfiles-restore` | `make restore [backup=/path]` | `bin/dotfiles-restore --dry-run` lists `Would restore` lines; with no backup it exits 1 and prints nothing |
 | Update packages and the repo | `bin/dotfiles-update` | `make update`; to skip parts run `bin/dotfiles-update` with `--skip-brew`, `--skip-npm`, `--skip-cargo` | `bin/dotfiles-update --help` lists the flags (update not run: it pulls and upgrades) |
-| Unattended pull on macOS | `bin/dotfiles-sync` | `make sync-run` or `bin/dotfiles-sync` (takes no arguments; always syncs) | exits 0 silently when up to date; when it has something to notify on Arch it fails with `osascript: command not found` |
-| Schedule the daily pull on macOS | `Makefile` | `make sync-install`, `make sync-status`, `make sync-uninstall` | on Arch: install fails with `plutil: command not found`; status prints `launchctl: command not found` and `Service not loaded`, exit 0; uninstall exits 0 |
+| Unattended pull, then repaint | `bin/dotfiles-sync` | `make sync-run` or `bin/dotfiles-sync` (takes no arguments; always syncs) | exits 0 silently when up to date; after a pull it runs `bin/rice-apply` and notifies through `osascript` or `notify-send` |
+| Schedule the daily pull | `Makefile`, `omarchy/systemd/` | `make sync-install`, `make sync-status`, `make sync-uninstall` | launchd on macOS, a systemd user timer on Linux; on Linux `make sync-status` prints the timer list |
 | Zsh startup budget | `bin/dotfiles-bench-shell` | `make bench-shell [runs=7] [budget=900]` | ends `PASS: average startup ...ms is within budget 900ms` (with nothing linked it also warns `zsh exited with status 1`) |
 | Claude Code plugins, MCP servers, hooks | `bin/claude-sync` | `make claude-sync [apply=1] [only=...]`, with `claude` on `PATH` | dry run prints `would   claude plugin marketplace add ...`; without `claude` it stops with `claude not found` |
 | Claude Code themes | `bin/claude-themes` | `make claude-themes [copy=1] [dry=1]` | `bin/claude-themes status` prints `absent<TAB>path` per theme, `linked` after `make claude-themes` |
@@ -44,6 +44,7 @@ in [`test/allowlist/feature-map-internal.txt`](../test/allowlist/feature-map-int
 | Omarchy rice and desktop settings | `omarchy/setup.sh` | `make omarchy [apply=1] [only=<step>] [rice=<name>]` | dry run starts `Dry run: nothing will change.`, then `rice: field-notebook` and the `would` lines |
 | Look up a palette colour | `bin/palette` | `bin/palette get <name>`, `bin/palette names` | `bin/palette get blue` prints a `#rrggbb` value |
 | Render rice themes from one template | `bin/rice-themes` | `bin/rice-themes render`, `check`, `list` | `check` exits 0 when every committed output is current |
+| Repaint the desktop from the repo | `bin/rice-apply` | `bin/rice-apply` | exits 0 when every app present was repainted |
 | Desktop wallpaper | `bin/wallpaper` | `bin/wallpaper` | `bin/wallpaper --help` (not run beyond help: it downloads a scan and sets the background) |
 | Merge a green PR | `bin/gh-merge-green`, `bin/gh-merge-local-green` | `bin/gh-merge-green <pr>`, `bin/gh-merge-local-green <pr> -R owner/repo -- <check>` | each prints its usage line with no arguments (merging not run) |
 | Alias check | `bin/check-alias-references` | `bin/check-alias-references` | `all aliases resolve` |

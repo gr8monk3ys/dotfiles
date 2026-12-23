@@ -4,11 +4,11 @@
   "overrides": {
     "claude": "#184e35",
     "claudeShimmer": "#397f5e",
-    "text": "#1a1f23",
-    "inverseText": "#f9f7f4",
-    "inactive": "#606976",
-    "inactiveShimmer": "#8b93a0",
-    "subtle": "#cfc6bd",
+    "text": "#10271b",
+    "inverseText": "#f6f9f5",
+    "inactive": "#49614f",
+    "inactiveShimmer": "#78a189",
+    "subtle": "#cad7cf",
     "suggestion": "#397f5e",
     "permission": "#184e35",
     "permissionShimmer": "#397f5e",
@@ -20,8 +20,8 @@
     "warningShimmer": "#c08a2a",
     "merged": "#6b4fa8",
 
-    "promptBorder": "#cfc6bd",
-    "promptBorderShimmer": "#a89d92",
+    "promptBorder": "#cad7cf",
+    "promptBorderShimmer": "#78a189",
     "planMode": "#2f6f8f",
     "autoAccept": "#6b4fa8",
     "bashBorder": "#96660f",
@@ -34,15 +34,15 @@
     "diffAddedWord": "#a9d6bd",
     "diffRemovedWord": "#e6aaa5",
 
-    "userMessageBackground": "#eeece7",
-    "userMessageBackgroundHover": "#e2dbd5",
-    "bashMessageBackgroundColor": "#eeece7",
-    "memoryBackgroundColor": "#e3eee7",
+    "userMessageBackground": "#e9f0e9",
+    "userMessageBackgroundHover": "#cad7cf",
+    "bashMessageBackgroundColor": "#e9f0e9",
+    "memoryBackgroundColor": "#e9f0e9",
     "selectionBg": "#bfe0cd",
 
     "rate_limit_fill": "#397f5e",
-    "rate_limit_empty": "#e2dbd5",
-    "briefLabelYou": "#606976",
+    "rate_limit_empty": "#cad7cf",
+    "briefLabelYou": "#49614f",
     "briefLabelClaude": "#184e35"
   }
 }

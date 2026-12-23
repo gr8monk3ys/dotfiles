@@ -96,16 +96,18 @@ local function mix(a, b, t)
 end
 
 -- The onedark.nvim setup table for a rice (default: the active one).
+-- Transparent: the terminal paints the ground, so its glass shows through.
 function M.onedark(rice)
   rice = rice or M.rice()
   local r = M.roles(rice)
   if rice == "danse" or not (r.bg and r.fg and r.surface and r.comment) then
     -- onedark's "dark" style already is danse's ground and accents, except
     -- the red and orange, retuned to Matisse vermilion and terracotta.
-    return { style = "dark", colors = { red = r.vermilion, orange = r.terracotta } }
+    return { style = "dark", transparent = true, colors = { red = r.vermilion, orange = r.terracotta } }
   end
   return {
     style = "dark",
+    transparent = true,
     colors = {
       black = r["bg-dark"],
       bg0 = r.bg,

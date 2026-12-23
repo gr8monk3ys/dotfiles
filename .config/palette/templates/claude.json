@@ -1,0 +1,54 @@
+{
+  "name": "lscaturchio.xyz",
+  "base": "dark",
+  "overrides": {
+    "claude": "{{palette.pen}}",
+    "claudeShimmer": "{{palette.fg-bright}}",
+    "text": "{{palette.fg}}",
+    "inverseText": "{{palette.bg}}",
+    "inactive": "{{palette.fg-muted}}",
+    "inactiveShimmer": "{{palette.fg-light}}",
+    "subtle": "{{palette.fg-faint}}",
+    "suggestion": "{{palette.pen}}",
+    "permission": "{{palette.pen}}",
+    "permissionShimmer": "{{palette.fg-bright}}",
+    "remember": "{{palette.sage}}",
+
+    "success": "{{palette.sage}}",
+    "error": "{{palette.red}}",
+    "warning": "{{palette.yellow}}",
+    "warningShimmer": "{{palette.bright-yellow}}",
+    "merged": "{{palette.magenta}}",
+
+    "promptBorder": "{{palette.fg-faint}}",
+    "promptBorderShimmer": "{{palette.fg-muted}}",
+    "planMode": "{{palette.blue}}",
+    "autoAccept": "{{palette.magenta}}",
+    "bashBorder": "{{palette.yellow}}",
+    "ide": "{{palette.blue}}",
+
+    "diffAdded": "{{palette.bg-card}}",
+    "diffRemoved": "{{palette.selection-red}}",
+    "diffAddedDimmed": "{{palette.bg-dark}}",
+    "diffRemovedDimmed": "{{palette.selection-red}}",
+    "diffAddedWord": "{{palette.pen-deep}}",
+    "diffRemovedWord": "{{palette.word-red}}",
+
+    "userMessageBackground": "{{palette.bg-card}}",
+    "userMessageBackgroundHover": "{{palette.selection}}",
+    "bashMessageBackgroundColor": "{{palette.bg-card}}",
+    "memoryBackgroundColor": "{{palette.bg-card}}",
+    "selectionBg": "{{palette.selection}}",
+
+    "rate_limit_fill": "{{palette.pen}}",
+    "rate_limit_empty": "{{palette.border}}",
+    "briefLabelYou": "{{palette.fg-muted}}",
+    "briefLabelClaude": "{{palette.pen}}",
+
+    "green_FOR_SUBAGENTS_ONLY": "{{palette.sage}}",
+    "red_FOR_SUBAGENTS_ONLY": "{{palette.red}}",
+    "yellow_FOR_SUBAGENTS_ONLY": "{{palette.yellow}}",
+    "blue_FOR_SUBAGENTS_ONLY": "{{palette.blue}}",
+    "purple_FOR_SUBAGENTS_ONLY": "{{palette.magenta}}"
+  }
+}

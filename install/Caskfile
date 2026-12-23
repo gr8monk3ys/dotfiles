@@ -57,5 +57,6 @@ cask "spotify"                         # Spotify client (themed by spicetify-cli
 # ============================================================================
 # Fonts
 # ============================================================================
-cask "font-jetbrains-mono-nerd-font"   # Primary monospace Nerd Font: Ghostty and SketchyBar are set in it.
+cask "font-blex-mono-nerd-font"        # BlexMono Nerd Font (IBM Plex Mono): Ghostty and the Field Notebook SketchyBar are set in it.
+cask "font-jetbrains-mono-nerd-font"   # Ghostty's fallback, and SketchyBar's font under the other rices.
 cask "font-fira-code-nerd-font"        # Fira Code Nerd Font, for ligatures.

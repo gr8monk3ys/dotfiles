@@ -310,7 +310,7 @@ theme:
   colors:
     text:
       primary: "{c["foreground"]}"
-      secondary: "{c["accent"]}"
+      secondary: "{c["muted"]}"
       inverted: "{c["background"]}"
       faint: "{c["muted"]}"
       warning: "{c.get("yellow", c["accent"])}"
@@ -319,7 +319,7 @@ theme:
     background:
       selected: "{c["selection"]}"
     border:
-      primary: "{c["accent"]}"
+      primary: "{c.get("green", c["accent"])}"
       secondary: "{mix(c["background"], c["foreground"], 0.18)}"
       faint: "{mix(c["background"], c["foreground"], 0.10)}"
 """)

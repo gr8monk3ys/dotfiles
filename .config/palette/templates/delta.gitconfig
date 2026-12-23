@@ -6,9 +6,9 @@
 [delta "rice-{{rice}}"]
 	syntax-theme = {{rice}}
 	plus-style = "syntax {{diff-add}}"
-	plus-emph-style = "syntax {{green}}"
+	plus-emph-style = "{{bg}} {{green}}"
 	minus-style = "syntax {{diff-del}}"
-	minus-emph-style = "syntax {{vermilion}}"
+	minus-emph-style = "{{bg}} {{vermilion}}"
 	line-numbers-minus-style = "{{vermilion}}"
 	line-numbers-plus-style = "{{green}}"
 	line-numbers-zero-style = "{{comment}}"

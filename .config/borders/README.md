@@ -12,14 +12,20 @@ answer to "which window will my next keystroke go to" is a guess.
 
 ## Colours
 
-By default the Monochrome 43 look, as on Omarchy's Hyprland: a 1px hairline
-from [`.config/palette/monochrome-43.conf`](../palette/monochrome-43.conf),
-as `0xAARRGGBB`:
+By default Field Notebook, as on Omarchy's Hyprland: a 2px pen gradient on
+the focused window. `bordersrc` reads the colours from
+[`.config/palette/field-notebook.conf`](../palette/field-notebook.conf) when
+it starts, so a palette change needs no edit here:
 
-| Role | Palette name | Value |
-| --- | --- | --- |
-| Focused | `fg` | `0xffffffff` |
-| Everything else | `inactive` | `0xff333333` |
+| Role | Palette name |
+| --- | --- |
+| Focused | `pen` to `sage`, top left to bottom right |
+| Everything else | `border` |
+
+### monochrome-43 (opt in)
+
+With `monochrome-43` in `~/.config/palette/rice.local` the border is a 1px
+hairline: `fg` `0xffffffff` focused, `inactive` `0xff333333` elsewhere.
 
 ### danse (opt back in)
 

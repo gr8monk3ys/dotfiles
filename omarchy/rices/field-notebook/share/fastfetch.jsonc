@@ -17,7 +17,7 @@
   },
   "modules": [
     "break",
-    { "type": "custom", "format": "\u001b[90mI N S T R U M E N T   ·   P L A T E   0 1\u001b[0m" },
+    { "type": "custom", "format": "\u001b[32mI N S T R U M E N T   ·   P L A T E   0 1\u001b[0m" },
     "break",
     { "type": "os",       "key": "  os",      "format": "{pretty-name}" },
     { "type": "kernel",   "key": "  kernel" },

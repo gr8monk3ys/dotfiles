@@ -17,6 +17,9 @@
 # The palette's accent colours are sampled from this same painting; see
 # .config/palette/README.md.
 #
+# Under the field-notebook rice the background is that rice's own Monet
+# instead (public domain, tracked), the one Omarchy shows.
+#
 # Usage:
 #   wallpaper                 # build if needed, then set
 #   wallpaper build           # compose and print the path, do not set
@@ -44,8 +47,14 @@ CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/wallpaper"
 OUT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/wallpapers"
 readonly CACHE_DIR OUT_DIR
 
-# Palette colours, so the matte cannot drift from the terminal it sits behind.
-palette() { "$SCRIPT_DIR/palette" get "$1"; }
+# La Danse's matte asks for danse's colours by name, whichever rice is active.
+palette() { PALETTE=danse "$SCRIPT_DIR/palette" get "$1"; }
+
+# Field Notebook has its own art, not La Danse.
+readonly FN_PAINTING="${SCRIPT_DIR%/*}/omarchy/rices/field-notebook/share/0-monet-green-reflections-night.jpg"
+# shellcheck source=../.config/palette/rice.sh
+. "$SCRIPT_DIR/../.config/palette/rice.sh"
+rice_select macos
 
 display_size() {
     local w="" h=""
@@ -87,6 +96,10 @@ fetch_source() {
 
 build() {
     local force="${1:-}"
+    [[ "$RICE" == field-notebook ]] && {
+        printf '%s\n' "$FN_PAINTING"
+        return
+    }
     command_exists magick || {
         print_error "imagemagick is required (brew install imagemagick)" >&2
         return 1
@@ -204,7 +217,7 @@ main() {
         set) set_wallpaper "${2:-$(build "$force")}" ;;
         current) current ;;
         -h | --help)
-            sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'
+            sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'
             ;;
         "") set_wallpaper "$(build "$force")" ;;
         *)

@@ -15,43 +15,43 @@ $python$character"""
 
 # user@host only over SSH or as root, matching p10k's lean context segment.
 [username]
-format = '[$user]($style)[@](fg:#767c87)'
-style_user = '#e3b25e'
-style_root = 'bold #e87c7c'
+format = '[$user]($style)[@](fg:#78a189)'
+style_user = '#e6cf8b'
+style_root = 'bold #e87d7d'
 
 [hostname]
 ssh_only = true
 format = '[$hostname]($style) '
-style = '#e3b25e'
+style = '#e6cf8b'
 
 [directory]
-style = '#7aa0e6'
+style = '#8cc4cf'
 truncation_length = 4
 truncate_to_repo = false
 
 [git_branch]
 format = '[$branch]($style) '
-style = '#42a979'
+style = '#81bba0'
 
 [git_status]
 format = '([$all_status$ahead_behind]($style) )'
-style = '#e3b25e'
+style = '#e6cf8b'
 
 # Show duration of commands slower than 3s (p10k's default threshold).
 [cmd_duration]
 min_time = 3000
 format = '[$duration]($style) '
-style = '#e08d55'
+style = '#e5a66b'
 
 # Active virtualenv only (no interpreter version noise), like p10k's
 # virtualenv segment on line 2.
 [python]
 format = '[(\($virtualenv\) )]($style)'
-style = '#5fb3a1'
+style = '#8fd6bd'
 detect_extensions = []
 detect_files = []
 detect_folders = []
 
 [character]
-success_symbol = '[❯](#b796c8)'
-error_symbol = '[❯](#e87c7c)'
+success_symbol = '[❯](#c3cfa6)'
+error_symbol = '[❯](#e87d7d)'
