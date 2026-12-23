@@ -306,7 +306,8 @@ gh-merge-green 42 --rebase          # your own merge flags instead
 The same guarantee when hosted CI cannot run. Runs the check you give it in a
 throwaway worktree holding the PR head merged with the current base tip, and
 squash-merges that exact head commit only if the check passes. Refuses a
-draft, a conflict, and a call with no check command.
+draft, a conflict, and a call with no check command, and stops if the PR or its
+base branch changed while the check ran.
 
 **Usage:**
 
