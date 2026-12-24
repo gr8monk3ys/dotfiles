@@ -1,7 +1,8 @@
 #!/usr/bin/env bats
 # bin/gh-merge-local-green - merges only when the check passes on the PR head
 # merged with its base. A real origin holds the base and the PR head; a stub
-# `gh` answers `pr view` and logs every merge call.
+# `gh` answers `pr view` from the variables below, which a check command can
+# change mid-run by writing assignments to $PR_CHANGES, and logs every merge call.
 
 load test_helper/common
 
@@ -12,8 +13,9 @@ setup() {
     ORIGIN="$TEST_TEMP_DIR/origin.git"
     CLONE="$TEST_TEMP_DIR/clone"
     GH_LOG="$TEST_TEMP_DIR/gh.log"
-    DRAFT=false
-    export GH_LOG DRAFT GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+    PR_CHANGES="$TEST_TEMP_DIR/pr-changes"
+    DRAFT=false BASE=main BRANCH=feat/a FORK=false
+    export GH_LOG PR_CHANGES DRAFT BASE BRANCH FORK GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 
     git init -q --bare -b main "$ORIGIN"
     git clone -q "$ORIGIN" "$CLONE" 2>/dev/null
@@ -30,9 +32,15 @@ setup() {
     mkdir -p "$STUB_BIN"
     cat > "$STUB_BIN/gh" <<'STUB'
 #!/usr/bin/env bash
+[ ! -e "$PR_CHANGES" ] || . "$PR_CHANGES"
 case "$1 $2 $*" in
-    "pr view"*) printf '%s\tmain\t%s\tfeat/a\n' "$HEAD_SHA" "$DRAFT" ;;
-    "pr list"*"--base feat/a"*) [ -n "${CHILDREN:-}" ] && printf '%s\n' $CHILDREN ;;
+    "pr view"*)
+        jq -n --arg head "$HEAD_SHA" --arg base "$BASE" --arg branch "$BRANCH" \
+            --argjson draft "$DRAFT" --argjson fork "$FORK" \
+            '{headRefOid: $head, baseRefName: $base, headRefName: $branch, isDraft: $draft, isCrossRepository: $fork}' |
+            jq -r "${@: -1}" ;;
+    "repo view"*) echo main ;;
+    "pr list"*"--base $BRANCH "*) [ -n "${CHILDREN:-}" ] && printf '%s\n' $CHILDREN ;;
     "pr merge"*|"pr edit"*) printf '%s\n' "$*" >> "$GH_LOG" ;;
 esac
 STUB
@@ -53,6 +61,49 @@ teardown() { cleanup_test_env; }
     [ "$status" -eq 0 ]
     [ "$(cat "$GH_LOG")" = "pr edit 8 -R o/r --base main
 pr merge 7 -R o/r --match-head-commit $HEAD_SHA --squash --delete-branch" ]
+}
+
+@test "leaves other PRs alone when the merged PR comes from a fork" {
+    FORK=true CHILDREN="8" run "$GMLG" 7 -R o/r -C "$CLONE" -- true
+    [ "$status" -eq 0 ]
+    [ "$(cat "$GH_LOG")" = "pr merge 7 -R o/r --match-head-commit $HEAD_SHA --squash --delete-branch" ]
+}
+
+@test "leaves PRs based on the default branch alone when merging it elsewhere" {
+    git push -q origin main:release
+    BRANCH=main BASE=release CHILDREN="8" run "$GMLG" 7 -R o/r -C "$CLONE" -- true
+    [ "$status" -eq 0 ]
+    [ "$(cat "$GH_LOG")" = "pr merge 7 -R o/r --match-head-commit $HEAD_SHA --squash --delete-branch" ]
+}
+
+# Runs a passing check that also runs $1, then expects no merge and no retarget.
+assert_stops_when() {
+    CHILDREN="8" run "$GMLG" 7 -R o/r -C "$CLONE" -- bash -c "$1"
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"while the check ran"* ]]
+    [ ! -e "$GH_LOG" ]
+}
+
+@test "stops when the base branch moves during the check" {
+    assert_stops_when "git -C '$CLONE' commit -q --allow-empty -m moved && git -C '$CLONE' push -q origin main"
+}
+
+@test "stops when the base branch is deleted during the check" {
+    git push -q origin main:release
+    BASE=release assert_stops_when "git -C '$CLONE' push -q origin :release"
+}
+
+@test "stops when the PR is retargeted during the check" {
+    git push -q origin main:release
+    assert_stops_when 'echo BASE=release > "$PR_CHANGES"'
+}
+
+@test "stops when the PR head changes during the check" {
+    assert_stops_when 'echo HEAD_SHA=0123456789abcdef0123456789abcdef01234567 > "$PR_CHANGES"'
+}
+
+@test "stops when the PR becomes a draft during the check" {
+    assert_stops_when 'echo DRAFT=true > "$PR_CHANGES"'
 }
 
 @test "runs the check against the current base tip, not the PR's fork point" {

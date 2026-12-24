@@ -59,3 +59,27 @@ load 'test_helper/common'
 	prereqs() { sed -n "s/^$1:[[:space:]]*//p" "$DOTFILES_DIR/Makefile"; }
 	[[ "$(prereqs verify)" == "$(prereqs lint) verify-tests verify-docker" ]]
 }
+
+# $1: exit code of a stub `gitleaks version`; $2: of the scan itself.
+stub_gitleaks() {
+	mkdir -p "$BATS_TEST_TMPDIR/bin"
+	printf '#!/bin/sh\n[ "$1" = version ] && exit %s\nexit %s\n' "$1" "$2" >"$BATS_TEST_TMPDIR/bin/gitleaks"
+	chmod +x "$BATS_TEST_TMPDIR/bin/gitleaks"
+	PATH="$BATS_TEST_TMPDIR/bin:$PATH"
+}
+
+@test "verify-secrets fails when gitleaks finds a secret" {
+	stub_gitleaks 0 1
+	run make -C "$DOTFILES_DIR" verify-secrets SKIP_LINTERS=
+	assert_failure
+}
+
+@test "verify-secrets without a working gitleaks fails in CI and warns elsewhere" {
+	stub_gitleaks 1 0
+	run make -C "$DOTFILES_DIR" verify-secrets SKIP_LINTERS= CI=true
+	assert_failure
+	assert_output --partial "CI requires it"
+	run make -C "$DOTFILES_DIR" verify-secrets SKIP_LINTERS= CI=
+	assert_success
+	assert_output --partial "SKIPPED"
+}
