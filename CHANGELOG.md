@@ -13,6 +13,8 @@ Everything since 1.0.0 (2025-10-24), by theme.
 
 - `bin/agent-backup`, `bin/pi-box`, `agents/pi/`: the agents that take over on the Linux box when Claude's limit is reached, on a local model (`docs/agent-backup.md`). `bin/hermes-offline` takes `HERMES_BASE_URL`.
 
+- `make verify-secrets`, in `make lint` and `make verify`: gitleaks over the commits behind `HEAD`, pinned by version and checksum in CI. Nothing had scanned for secrets since `.pre-commit-config.yaml` was removed
+
 - `bin/rice-apply`: repaints the running desktop from the checked-out palette on macOS and Omarchy. `dotfiles-sync` and `dotfiles-update` run it after a pull, and `make sync-install` now installs a systemd user timer on Linux, so a pushed look change reaches every machine.
 
 - `spicetify/Themes/field-notebook/`: Spotify in the shared palette. `rice-apply` applies it on machines where Spicetify is set up; Spotify shows it the next time it opens.
