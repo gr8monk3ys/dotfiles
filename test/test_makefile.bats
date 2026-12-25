@@ -61,6 +61,8 @@ load 'test_helper/common'
 }
 
 # $1: exit code of a stub `gitleaks version`; $2: of the scan itself.
+# Callers pass HOMEBREW_PREFIX, whose bin the Makefile puts first on PATH: with
+# the real one, an installed gitleaks ran instead of the stub.
 stub_gitleaks() {
 	mkdir -p "$BATS_TEST_TMPDIR/bin"
 	printf '#!/bin/sh\n[ "$1" = version ] && exit %s\nexit %s\n' "$1" "$2" >"$BATS_TEST_TMPDIR/bin/gitleaks"
@@ -70,16 +72,16 @@ stub_gitleaks() {
 
 @test "verify-secrets fails when gitleaks finds a secret" {
 	stub_gitleaks 0 1
-	run make -C "$DOTFILES_DIR" verify-secrets SKIP_LINTERS=
+	run make -C "$DOTFILES_DIR" HOMEBREW_PREFIX="$BATS_TEST_TMPDIR" verify-secrets SKIP_LINTERS=
 	assert_failure
 }
 
 @test "verify-secrets without a working gitleaks fails in CI and warns elsewhere" {
 	stub_gitleaks 1 0
-	run make -C "$DOTFILES_DIR" verify-secrets SKIP_LINTERS= CI=true
+	run make -C "$DOTFILES_DIR" HOMEBREW_PREFIX="$BATS_TEST_TMPDIR" verify-secrets SKIP_LINTERS= CI=true
 	assert_failure
 	assert_output --partial "CI requires it"
-	run make -C "$DOTFILES_DIR" verify-secrets SKIP_LINTERS= CI=
+	run make -C "$DOTFILES_DIR" HOMEBREW_PREFIX="$BATS_TEST_TMPDIR" verify-secrets SKIP_LINTERS= CI=
 	assert_success
 	assert_output --partial "SKIPPED"
 }
