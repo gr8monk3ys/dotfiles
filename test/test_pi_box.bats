@@ -53,6 +53,41 @@ teardown() {
     grep -qx "$here/.git/config:$here/.git/config:ro" "$STUB_LOG"
 }
 
+# A read-only file inside a folder that can be renamed is not read-only: `mv
+# .git .old && cp -r .old .git` gave a .git whose hooks ran outside.
+@test "pi-box mounts .git itself, so it cannot be swapped for another" {
+    mkdir -p "$PROJECT/.git"
+    touch "$PROJECT/.git/config"
+    cd "$PROJECT"
+    here="$(pwd -P)"
+    run "$SCRIPT" -p hi
+    assert_success
+    grep -qx "$here/.git:$here/.git" "$STUB_LOG"
+}
+
+# Git reads its config and hooks from wherever .git/commondir points.
+@test "pi-box pins .git/commondir, and keeps submodules and worktrees read-only" {
+    git init -q "$PROJECT"
+    mkdir "$PROJECT/.git/modules" "$PROJECT/.git/worktrees"
+    cd "$PROJECT"
+    here="$(pwd -P)"
+    run "$SCRIPT" -p hi
+    assert_success
+    for name in commondir modules worktrees; do
+        grep -qx "$here/.git/$name:$here/.git/$name:ro" "$STUB_LOG"
+    done
+    [ "$(cd "$(git rev-parse --git-common-dir)" && pwd -P)" = "$here/.git" ]
+}
+
+@test "pi-box keeps the .git file of a worktree read-only" {
+    echo "gitdir: /elsewhere" > "$PROJECT/.git"
+    cd "$PROJECT"
+    here="$(pwd -P)"
+    run "$SCRIPT" -p hi
+    assert_success
+    grep -qx "$here/.git:$here/.git:ro" "$STUB_LOG"
+}
+
 @test "pi-box refuses the home directory and the folders above it" {
     for dir in "$HOME" "$(dirname "$HOME")" /; do
         cd "$dir"

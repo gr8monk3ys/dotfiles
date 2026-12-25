@@ -47,7 +47,8 @@ there are any.
   without asking, so it works in a container that sees that folder only: no
   home directory, SSH keys, GitHub login or other local services, and git's
   hooks and settings are read-only. It can commit; you push. Read what it
-  wrote before you run it outside.
+  wrote before you run it outside. That includes running git in a repository
+  it made itself, such as a new subfolder with its own `.git`.
 - **T3 Code:** it starts Pi as `pi`, which here is `pi-box` too. If T3 Code
   does not find it, set Pi's path to `~/.local/bin/pi` in its settings.
 - **Hermes:** `hermes`.
