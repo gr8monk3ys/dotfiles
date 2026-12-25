@@ -13,7 +13,8 @@
 #
 # Keys it sets (see docs/hermes.md):
 #   model.provider        custom   (Hermes' name for any OpenAI-compatible API)
-#   model.base_url        http://127.0.0.1:11434/v1   (Ollama's OpenAI API)
+#   model.base_url        http://127.0.0.1:11434/v1   (Ollama's OpenAI API), or
+#                         $HERMES_BASE_URL
 #   model.default         gpt-oss:20b, or $HERMES_MODEL
 #   model.ollama_num_ctx  65536, or $HERMES_NUM_CTX; Hermes needs at least
 #                         64K of context and Ollama otherwise defaults to 2048
@@ -32,7 +33,7 @@ PLAN_NAME=hermes-offline
 source "$SCRIPT_DIR/lib/plan.sh"
 
 readonly INSTALL_URL="https://hermes-agent.nousresearch.com/install.sh"
-readonly BASE_URL="http://127.0.0.1:11434/v1"
+BASE_URL="${HERMES_BASE_URL:-http://127.0.0.1:11434/v1}"
 readonly MIN_CTX=65536
 MODEL="${HERMES_MODEL:-gpt-oss:20b}"
 NUM_CTX="${HERMES_NUM_CTX:-$MIN_CTX}"
@@ -40,7 +41,7 @@ NUM_CTX="${HERMES_NUM_CTX:-$MIN_CTX}"
 APPLY=0
 PULL=0
 
-usage() { sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; }
 
 find_hermes() {
     command -v hermes 2> /dev/null && return 0
@@ -91,6 +92,8 @@ main() {
     set_key model.default "$MODEL"
     set_key model.ollama_num_ctx "$NUM_CTX"
 
+    # Ask the same server Hermes will use.
+    export OLLAMA_HOST="${BASE_URL%/v1}"
     if ! command -v ollama > /dev/null 2>&1; then
         note "ollama not installed (it is in install/Brewfile and install/pacmanfile)"
     elif ! ollama list > /dev/null 2>&1; then

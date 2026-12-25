@@ -24,6 +24,7 @@ esac
 STUB
     cat > "$STUB_BIN/ollama" <<'STUB'
 #!/usr/bin/env bash
+echo "${OLLAMA_HOST:-}" > "$HERMES_STATE/.host"
 case "$1" in
     list) printf 'NAME ID SIZE MODIFIED\ngpt-oss:20b abc 13GB now\n' ;;
     pull) echo "$2" >> "$HERMES_STATE/.pulls" ;;
@@ -31,7 +32,7 @@ esac
 STUB
     chmod +x "$STUB_BIN"/*
     export PATH="$STUB_BIN:$PATH"
-    unset HERMES_MODEL HERMES_NUM_CTX
+    unset HERMES_MODEL HERMES_NUM_CTX HERMES_BASE_URL
 }
 
 teardown() {
@@ -71,4 +72,11 @@ teardown() {
     [[ ! -e "$HERMES_STATE/.pulls" ]]
     HERMES_MODEL=qwen3:8b run "$SCRIPT" --apply --pull
     grep -qx 'qwen3:8b' "$HERMES_STATE/.pulls"
+}
+
+@test "hermes-offline sets and asks the server in HERMES_BASE_URL" {
+    HERMES_BASE_URL=http://127.0.0.1:11435/v1 run "$SCRIPT" --apply
+    assert_success
+    [[ "$(cat "$HERMES_STATE/model.base_url")" == http://127.0.0.1:11435/v1 ]]
+    [[ "$(cat "$HERMES_STATE/.host")" == http://127.0.0.1:11435 ]]
 }

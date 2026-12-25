@@ -572,6 +572,30 @@ elsewhere). An MCP server that already exists is left as it is, not compared.
 Plugins synced from a claude.ai account arrive with the login and are not
 listed.
 
+### [agent-backup](agent-backup)
+
+Installs and checks what takes over when Claude's limit is reached, on the
+Linux box: homelab's `host/agents.sh`, `pi-box`, T3 Code, Hermes Agent and
+tmux. Shows the software factory's switch, never changes it. Dry run by
+default; idempotent; exits 1 while a step is yours. See
+[`docs/agent-backup.md`](../docs/agent-backup.md).
+
+```bash
+agent-backup [--apply]
+make agent-backup [apply=1]
+```
+
+### [pi-box](pi-box)
+
+The Pi coding agent on the local model, in a container that sees only the
+folder you start it in. Needs docker, socat and the model on
+`127.0.0.1:11435`.
+
+```bash
+cd ~/code/some-project && pi-box [pi arguments]
+pi-box --build
+```
+
 ### [hermes-offline](hermes-offline)
 
 Points Hermes Agent at the local Ollama: sets `model.provider`,
@@ -644,3 +668,5 @@ bin/ci-summary --log /tmp/verify.log --report /tmp/r
 | claude-themes | ✓ | ✓ | ✓ |
 | claude-sync | ✓ | ✓ | ✓ |
 | hermes-offline | ✓ | ✓ | ✓ |
+| agent-backup | - | ✓ | ✓ |
+| pi-box | - | ✓ | ✓ |

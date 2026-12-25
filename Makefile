@@ -26,7 +26,7 @@ export STOW_DIR = $(DOTFILES_DIR)
 
 .PHONY: all macos arch link unlink link-dry-run test test-setup lint verify \
         verify-config-live verify-shellcheck verify-markdown verify-secrets verify-stale-refs verify-doc-links verify-tests \
-        doctor init update backup firefox claude-themes claude-sync hermes-offline omarchy worktree-add worktree-list worktree-remove worktree-prune \
+        doctor init update backup firefox claude-themes claude-sync hermes-offline agent-backup omarchy worktree-add worktree-list worktree-remove worktree-prune \
         backup-compress backup-cleanup bench-shell daily clean restore restore-zshenv brew-update brew-cleanup \
         brew git packages-macos packages-arch core-macos core-arch \
         stow-arch stow-macos stow-linux linux unknown cask-apps cask-apps-extra vscode-extensions node-packages \
@@ -352,6 +352,10 @@ claude-sync:
 hermes-offline:
 	@$(MAKEFILE_DIR)/bin/hermes-offline $(if $(apply),--apply) $(if $(pull),--pull)
 
+## Install and check everything that takes over at Claude's limit, Linux box only (dry run unless apply=1)
+agent-backup:
+	@$(MAKEFILE_DIR)/bin/agent-backup $(if $(apply),--apply)
+
 ## Install the Omarchy rice (see .config/palette/rice.sh) and desktop settings (dry run unless apply=1)
 # Not folded into `link`: Omarchy owns ~/.config/hypr and ~/.config/omarchy,
 # so omarchy/setup.sh places single files and drives Omarchy's own commands
@@ -563,6 +567,8 @@ help:
 	@echo "                      plugins, user-scope MCP servers and hooks (dry run by default)"
 	@echo "  make hermes-offline [apply=1] [pull=1] - Hermes Agent on the local Ollama"
 	@echo "                      (docs/hermes.md; dry run by default)"
+	@echo "  make agent-backup [apply=1] - The local agents for when Claude's limit is reached"
+	@echo "                      (docs/agent-backup.md; dry run by default)"
 	@echo "  make omarchy [apply=1] [only=<step>] [rice=<name>] - Omarchy rice + desktop settings"
 	@echo "                      on Omarchy (omarchy/setup.sh; dry run unless apply=1)"
 	@echo "  make restore [backup=/path] - Restore latest/specified backup snapshot"
