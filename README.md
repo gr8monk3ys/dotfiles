@@ -3,17 +3,17 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/gr8monk3ys/dotfiles/ci.yml?branch=main&style=flat-square&logo=github)](https://github.com/gr8monk3ys/dotfiles/actions/workflows/ci.yml)
 
 My macOS and Arch (incl. Omarchy) environment: 26 XDG configs linked with GNU
-Stow, package manifests, and a `make verify` gate that keeps the two honest.
+Stow, package manifests, and a `make verify` gate that checks both.
 Machines that stay on Windows 11 get the same layout and palette from
 [`windows/`](windows/README.md).
 
-The part that matters: **every package has to justify itself.** Each manifest
-line carries its rationale in its own comment, and `make verify` fails on a
-package without one — the reason cannot drift away from the entry it explains. Same idea for the shell: `bin/check-alias-references`
-rejects any unconditional alias whose target is not a manifest entry, a builtin,
-or an allowlisted system tool. Tracked config carries no identity or real hosts;
-a regression test grep-checks that too. The suite is 91 BATS tests; a second
-interactive zsh start is budgeted at 900 ms and tested.
+Each manifest line has a comment saying why the package is installed, and `make
+verify` fails on a package without one. For the shell,
+`bin/check-alias-references` rejects any unconditional alias whose target is not
+a manifest entry, a builtin, or an allowlisted system tool. Tracked config
+carries no identity or real hosts; a regression test grep-checks that too. The
+suite is 91 BATS tests; a second interactive zsh start is budgeted at 900 ms and
+tested.
 
 ## Install
 
