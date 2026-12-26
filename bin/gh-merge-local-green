@@ -11,7 +11,8 @@
 # current base tip, then merges that exact head commit. A second PR in the
 # same repo is therefore checked against the base the first one left behind.
 # If the PR or its base branch changed while the check ran, it stops: that
-# combination was never checked.
+# combination was never checked. A PR labelled "hold", before or during the
+# check, is not merged.
 set -euo pipefail
 
 die() { printf 'gh-merge-local-green: %s\n' "$*" >&2; exit 1; }
@@ -35,13 +36,14 @@ clone=${clone:-$HOME/code/${repo#*/}}
 git -C "$clone" rev-parse --git-dir >/dev/null 2>&1 || die "no clone of $repo at $clone"
 
 pr_state() {
-    gh pr view "$pr" -R "$repo" --json headRefOid,baseRefName,isDraft,headRefName,isCrossRepository \
-        -q '[.headRefOid,.baseRefName,(.isDraft|tostring),.headRefName,(.isCrossRepository|tostring)]|@tsv'
+    gh pr view "$pr" -R "$repo" --json headRefOid,baseRefName,isDraft,headRefName,isCrossRepository,labels \
+        -q '[.headRefOid,.baseRefName,(.isDraft|tostring),.headRefName,(.isCrossRepository|tostring),(any(.labels[]; .name == "hold")|tostring)]|@tsv'
 }
 state=$(pr_state)
-IFS=$'\t' read -r head base draft branch fork <<<"$state"
+IFS=$'\t' read -r head base draft branch fork held <<<"$state"
 [[ $head =~ ^[0-9a-f]{40}$ ]] || die "could not read the head commit of #$pr"
 [[ $draft == false ]] || die "#$pr is a draft; not merging."
+[[ $held == false ]] || die "#$pr is labelled hold; not merging. Remove the label to release it."
 
 git -C "$clone" fetch -q origin "+refs/heads/$base:refs/remotes/origin/$base" "refs/pull/$pr/head"
 base_sha=$(git -C "$clone" rev-parse "refs/remotes/origin/$base")

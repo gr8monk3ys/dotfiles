@@ -14,8 +14,8 @@ setup() {
     CLONE="$TEST_TEMP_DIR/clone"
     GH_LOG="$TEST_TEMP_DIR/gh.log"
     PR_CHANGES="$TEST_TEMP_DIR/pr-changes"
-    DRAFT=false BASE=main BRANCH=feat/a FORK=false
-    export GH_LOG PR_CHANGES DRAFT BASE BRANCH FORK GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+    DRAFT=false BASE=main BRANCH=feat/a FORK=false LABEL=bug
+    export GH_LOG PR_CHANGES DRAFT BASE BRANCH FORK LABEL GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 
     git init -q --bare -b main "$ORIGIN"
     git clone -q "$ORIGIN" "$CLONE" 2>/dev/null
@@ -36,8 +36,8 @@ setup() {
 case "$1 $2 $*" in
     "pr view"*)
         jq -n --arg head "$HEAD_SHA" --arg base "$BASE" --arg branch "$BRANCH" \
-            --argjson draft "$DRAFT" --argjson fork "$FORK" \
-            '{headRefOid: $head, baseRefName: $base, headRefName: $branch, isDraft: $draft, isCrossRepository: $fork}' |
+            --argjson draft "$DRAFT" --argjson fork "$FORK" --arg label "$LABEL" \
+            '{headRefOid: $head, baseRefName: $base, headRefName: $branch, isDraft: $draft, isCrossRepository: $fork, labels: [{name: $label}]}' |
             jq -r "${@: -1}" ;;
     "repo view"*) echo main ;;
     "pr list"*"--base $BRANCH "*) [ -n "${CHILDREN:-}" ] && printf '%s\n' $CHILDREN ;;
@@ -104,6 +104,18 @@ assert_stops_when() {
 
 @test "stops when the PR becomes a draft during the check" {
     assert_stops_when 'echo DRAFT=true > "$PR_CHANGES"'
+}
+
+@test "stops when the PR is labelled hold during the check" {
+    assert_stops_when 'echo LABEL=hold > "$PR_CHANGES"'
+}
+
+@test "refuses a PR labelled hold without running the check" {
+    LABEL=hold CHILDREN="8" run "$GMLG" 7 -R o/r -C "$CLONE" -- touch "$TEST_TEMP_DIR/ran"
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"is labelled hold"* ]]
+    [ ! -e "$TEST_TEMP_DIR/ran" ]
+    [ ! -e "$GH_LOG" ]
 }
 
 @test "runs the check against the current base tip, not the PR's fork point" {
