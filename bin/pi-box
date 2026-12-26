@@ -45,10 +45,18 @@ trap 'kill "$relay" 2> /dev/null || true; rm -rf "$sock"' EXIT
 
 args=(--rm -i)
 # Files git runs or obeys on the outside. Without this, a hook written in here
-# would run with your login the next time you commit.
+# would run with your login the next time you commit. .git is a mount of its
+# own so that it cannot be renamed and replaced, and commondir is pinned to "."
+# (this same folder) because git reads config and hooks from where it points.
 if [[ -d .git ]]; then
     mkdir -p .git/hooks
-    args+=(-v "$here/.git/hooks:$here/.git/hooks:ro" -v "$here/.git/config:$here/.git/config:ro")
+    [[ -e .git/commondir ]] || echo . > .git/commondir
+    args+=(-v "$here/.git:$here/.git")
+    for name in hooks config commondir config.worktree modules worktrees; do
+        [[ ! -e ".git/$name" ]] || args+=(-v "$here/.git/$name:$here/.git/$name:ro")
+    done
+elif [[ -e .git ]]; then
+    args+=(-v "$here/.git:$here/.git:ro")  # a worktree's or submodule's pointer
 fi
 
 [[ -t 0 && -t 1 ]] && args+=(-t)
