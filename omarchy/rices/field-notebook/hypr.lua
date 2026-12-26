@@ -87,6 +87,10 @@ if hl.plugin.hyprbars then
 end
 o.bind("SUPER + CTRL + G", "Gallery", os.getenv("HOME") .. "/.local/bin/fn-session --gallery")
 
+-- Vesktop opens a splash, then its real window as a second one; a rule places
+-- both on workspace 3, where fn-session's move would only catch the splash.
+o.window("^vesktop$", { workspace = "3 silent" })
+
 -- Give the shell and audio a moment, then open the panes. Re-run any time
 -- with `fn-session`; it only opens what is missing.
 o.exec_on_start("sleep 3 && " .. os.getenv("HOME") .. "/.local/bin/fn-session")
