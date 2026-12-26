@@ -40,6 +40,7 @@ in [`test/allowlist/feature-map-internal.txt`](../test/allowlist/feature-map-int
 | Claude Code plugins, MCP servers, hooks | `bin/claude-sync` | `make claude-sync [apply=1] [only=...]`, with `claude` on `PATH` | dry run prints `would   claude plugin marketplace add ...`; without `claude` it stops with `claude not found` |
 | Claude Code themes | `bin/claude-themes` | `make claude-themes [copy=1] [dry=1]` | `bin/claude-themes status` prints `absent<TAB>path` per theme, `linked` after `make claude-themes` |
 | Firefox `user.js` | `bin/firefox-user-js` | `make firefox [profiles=all] [copy=1] [dry=1]` | `bin/firefox-user-js status` names the missing `profiles.ini` and exits 1 when Firefox has none |
+| Local agents for Claude's limit (Linux box) | `bin/agent-backup`, `bin/pi-box`, `agents/pi/` | `make agent-backup [apply=1]` | dry run lists what is missing and exits 1 while a step is yours |
 | Hermes Agent on local Ollama | `bin/hermes-offline` | `make hermes-offline [apply=1] [pull=1]` | dry run prints `would   hermes config set model.provider custom` |
 | Omarchy rice and desktop settings | `omarchy/setup.sh` | `make omarchy [apply=1] [only=<step>] [rice=<name>]` | dry run starts `Dry run: nothing will change.`, then `rice: field-notebook` and the `would` lines |
 | Look up a palette colour | `bin/palette` | `bin/palette get <name>`, `bin/palette names` | `bin/palette get blue` prints a `#rrggbb` value |

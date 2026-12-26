@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# agent-backup - Everything that takes over when Claude's limit is reached.
+#
+# One command for the Linux box: it installs what is missing, checks the rest
+# and lists what only you can do. Safe to run again. Dry run by default.
+#
+# Usage:
+#   agent-backup             # check: what is there, what is missing
+#   agent-backup --apply     # install it
+#
+# What it covers (docs/agent-backup.md has the steps and the limits):
+#   - the services, through homelab's host/agents.sh: Tailscale, the local
+#     model on 127.0.0.1:11435, Claude Remote Control after a reboot
+#   - Pi on that model, in a container (bin/pi-box)
+#   - T3 Code, Hermes Agent, tmux
+#   - whether the software factory's switch is on (it never turns it on)
+#
+# HOMELAB_DIR and ORCHESTRATOR_DIR name those checkouts when they are not at
+# ~/code/homelab and ~/code/_orchestrator-automation.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+PLAN_NAME=agent-backup
+# shellcheck source=lib/plan.sh
+source "$SCRIPT_DIR/lib/plan.sh"
+
+readonly T3_VERSION=0.1.17
+readonly MUSE=muse-glimmer-1.5:30b MUSE_URL=http://127.0.0.1:11435/v1
+HOMELAB_DIR="${HOMELAB_DIR:-$HOME/code/homelab}"
+ORCHESTRATOR_DIR="${ORCHESTRATOR_DIR:-$HOME/code/_orchestrator-automation}"
+LOCAL_BIN="$HOME/.local/bin"
+LEFT=()
+
+usage() { sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; }
+has() { command -v "$1" > /dev/null 2>&1; }
+todo() { LEFT+=("$*"); warn "$*"; }
+
+services() {
+    echo "Services"
+    local agents="$HOMELAB_DIR/host/agents.sh" args=(--check)
+    if [[ ! -x "$agents" ]]; then
+        todo "no $agents: pull the homelab repo, or set HOMELAB_DIR"
+        return
+    fi
+    ((APPLY)) && args=()
+    "$agents" "${args[@]}" || LEFT+=("the NEEDS YOU lines under Services")
+}
+
+pi_box() {
+    echo "Pi"
+    if ! has docker || ! has socat; then
+        todo "Pi needs docker and socat: sudo pacman -S --needed docker socat"
+        return
+    fi
+    if ! docker info > /dev/null 2>&1; then
+        todo "docker does not answer: sudo systemctl enable --now docker.socket && sudo usermod -aG docker $(id -un), then log out and in"
+        return
+    fi
+    if docker image inspect pi-box > /dev/null 2>&1; then
+        ok "pi-box image"
+    elif change "build the pi-box image"; then
+        "$SCRIPT_DIR/pi-box" --build || todo "the pi-box image did not build, see above"
+    fi
+    plan_link "$SCRIPT_DIR/pi-box" "$LOCAL_BIN/pi-box"
+    # T3 Code starts Pi as `pi`. With no other Pi installed, that name is the
+    # contained one too.
+    local other
+    other="$(type -P pi || true)"
+    if [[ -z "$other" || "$(readlink -f "$other")" == "$SCRIPT_DIR/pi-box" ]]; then
+        plan_link "$SCRIPT_DIR/pi-box" "$LOCAL_BIN/pi"
+    else
+        note "$other runs outside the container; pi-box is the contained one"
+    fi
+}
+
+t3_code() {
+    echo "T3 Code"
+    if has t3; then
+        ok "t3: $(type -P t3)"
+    elif ! has npm; then
+        todo "T3 Code needs npm: sudo pacman -S --needed nodejs npm"
+    elif change "npm install t3@$T3_VERSION into ~/.local"; then
+        npm install --global --prefix "$HOME/.local" "t3@$T3_VERSION" ||
+            todo "T3 Code did not install, see above"
+    fi
+}
+
+hermes_agent() {
+    echo "Hermes Agent"
+    local model=""
+    has hermes && model="$(hermes config get model.default 2> /dev/null || true)"
+    # A config that already names Muse is left alone: it may hold a fallback
+    # model and other settings hermes-offline knows nothing about.
+    if [[ "$model" == *muse-glimmer* ]]; then
+        ok "hermes uses $model"
+        return
+    fi
+    local args=()
+    ((APPLY)) && args=(--apply)
+    HERMES_MODEL="$MUSE" HERMES_BASE_URL="$MUSE_URL" "$SCRIPT_DIR/hermes-offline" "${args[@]}" ||
+        todo "Hermes Agent is not set up, see above"
+}
+
+tmux_check() {
+    echo "tmux"
+    if has tmux; then
+        ok "tmux keeps sessions alive when a connection drops"
+    else
+        todo "tmux is missing: sudo pacman -S --needed tmux"
+    fi
+}
+
+factory() {
+    echo "Software factory"
+    local switch="$ORCHESTRATOR_DIR/scripts/linux/backup.py" python="$ORCHESTRATOR_DIR/.venv/bin/python"
+    if [[ ! -f "$switch" ]]; then
+        todo "no backup switch in $ORCHESTRATOR_DIR yet: it arrives with the orchestrator pull request"
+        return
+    fi
+    [[ -x "$python" ]] || python=python3
+    "$python" "$switch" status | sed 's/^/  /' || todo "the factory's backup switch did not answer"
+}
+
+main() {
+    case "${1:-}" in
+        '') ;;
+        --apply) APPLY=1 ;;
+        -h | --help) usage; return 0 ;;
+        *) die "unknown argument: $1 (try --help)" ;;
+    esac
+    [[ "$(uname -s)" == Linux ]] || die "this is for the Linux box; on a Mac, bin/hermes-offline"
+    ((EUID != 0)) || die "run it as yourself, not root"
+    # So a check sees what an earlier run put there.
+    export PATH="$LOCAL_BIN:$PATH"
+    ((APPLY)) || echo "Dry run: nothing will change. Re-run with --apply to act."
+
+    services
+    pi_box
+    t3_code
+    hermes_agent
+    tmux_check
+    factory
+
+    echo
+    plan_summary
+    ((${#LEFT[@]} == 0)) && return 0
+    echo "Still to do:"
+    printf '  - %s\n' "${LEFT[@]}"
+    return 1
+}
+
+main "$@"

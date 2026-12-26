@@ -11,6 +11,8 @@ Everything since 1.0.0 (2025-10-24), by theme.
 
 ### Added
 
+- `bin/agent-backup`, `bin/pi-box`, `agents/pi/`: the agents that take over on the Linux box when Claude's limit is reached, on a local model (`docs/agent-backup.md`). `bin/hermes-offline` takes `HERMES_BASE_URL`.
+
 - `gh-merge-green` and `gh-merge-local-green` refuse a PR labelled `hold`, including one labelled while the checks run.
 
 - Field Notebook on Omarchy: a window rule puts both of Vesktop's windows, the splash and the real one, on workspace 3.
