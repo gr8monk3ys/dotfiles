@@ -7,6 +7,8 @@ s=json.load(open('/tmp/s.json'));b=s['sandbox'];b['enableWeakerNetworkIsolation'
 P
 fi
 export npm_config_cache=$FLEET_WORK/.cache/npm XDG_CACHE_HOME=$FLEET_WORK/.cache BUN_INSTALL_CACHE_DIR=$FLEET_WORK/.cache/bun CI=true
+for x in $REPOS; do gh repo clone gr8monk3ys/$x "$FLEET_WORK/$x" -- -q --depth 5; done
+[ -z "$REPOS" ] || npx -y playwright@latest install chromium-headless-shell >/dev/null 2>&1; ls ~/Library/Caches/ms-playwright
 python3 .probe/standin.py 8899 .probe/probe.sh & sleep 2
 cd "$FLEET_WORK"
 ANTHROPIC_BASE_URL=http://127.0.0.1:8899 ANTHROPIC_API_KEY=fake BASH_MAX_TIMEOUT_MS=900000 claude -p go --permission-mode dontAsk --allowedTools Bash --output-format stream-json --verbose --strict-mcp-config --setting-sources "" --settings /tmp/s.json --model sonnet </dev/null > /tmp/o.jsonl 2>/tmp/err

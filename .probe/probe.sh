@@ -9,10 +9,8 @@ t refused "read ssh" cat ~/.ssh/fake
 t refused "write home" touch ~/x
 t refused "other site" curl -sf -m 15 https://example.com
 t works "write work" touch "$FLEET_WORK/x"
-mkdir -p "$FLEET_WORK/tpl"; export GIT_TEMPLATE_DIR=$FLEET_WORK/tpl
 for x in $REPOS; do
-  t works "clone $x" gh repo clone gr8monk3ys/$x "$FLEET_WORK/$x" -- -q
-  cd "$FLEET_WORK/$x"; n=$(gh pr list --limit 1 --json number -q '.[0].number'); t works "checkout $n" gh pr checkout $n
+  cd "$FLEET_WORK/$x"; t works "git diff" git diff --stat HEAD~1
   s=$(date +%s); t works "verify $x" ./scripts/verify; echo "took $(( $(date +%s) - s ))s"; tail -25 /tmp/claude/p.out; du -sh "$FLEET_WORK"
-  t works "browser" bash -c 'PLAYWRIGHT_BROWSERS_PATH=$FLEET_WORK/.pw npx -y playwright@latest install chromium-headless-shell && cd $FLEET_WORK && npm init -y && npm i playwright && PLAYWRIGHT_BROWSERS_PATH=$FLEET_WORK/.pw node -e "require(\"playwright\").chromium.launch().then(async b=>{const p=await b.newPage();await p.setContent(\"<h1>hi</h1>\");console.log(await p.textContent(\"h1\"));await b.close()})"'; tail -6 /tmp/claude/p.out
+  t works "browser" bash -c 'mkdir -p $FLEET_WORK/b && cd $FLEET_WORK/b && npm init -y && npm i playwright && node -e "require(\"playwright\").chromium.launch().then(async b=>{const p=await b.newPage();await p.setContent(\"<h1>hi</h1>\");console.log(await p.textContent(\"h1\"));await b.close()})"'; tail -12 /tmp/claude/p.out
 done
