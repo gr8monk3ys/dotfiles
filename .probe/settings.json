@@ -55,8 +55,9 @@
     "codeload.github.com"
    ],
    "allowLocalBinding": true,
-   "allowMachLookup": [
-    "org.chromium.*"
+   "allowUnixSockets": [
+    "/tmp/claude-@UID@",
+    "/private/tmp/claude-@UID@"
    ]
   },
   "enableWeakerNetworkIsolation": true

@@ -1,6 +1,6 @@
 set -u
 BASE=$HOME/duet-review; export FLEET_WORK=$BASE/state/work; mkdir -p "$FLEET_WORK" ~/Documents ~/.ssh; echo s > ~/Documents/secret.txt; echo s > ~/.ssh/fake
-sed "s#@BASE@#$BASE#g" .probe/settings.json > /tmp/s.json
+sed "s#@BASE@#$BASE#g;s#@UID@#$(id -u)#g" .probe/settings.json > /tmp/s.json
 if [ "$KIND" = before ]; then python3 - <<'P'
 import json
 s=json.load(open('/tmp/s.json'));b=s['sandbox'];b['enableWeakerNetworkIsolation']=False;b['network']['allowLocalBinding']=False;b['filesystem']['denyRead']=['~/.ssh'];json.dump(s,open('/tmp/s.json','w'))
