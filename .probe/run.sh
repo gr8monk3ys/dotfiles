@@ -6,6 +6,7 @@ import json
 s=json.load(open('/tmp/s.json'));b=s['sandbox'];b['enableWeakerNetworkIsolation']=False;b['network']['allowLocalBinding']=False;b['filesystem']['denyRead']=['~/.ssh'];json.dump(s,open('/tmp/s.json','w'))
 P
 fi
+unset GITHUB_STEP_SUMMARY GITHUB_ACTIONS
 export npm_config_cache=$FLEET_WORK/.cache/npm XDG_CACHE_HOME=$FLEET_WORK/.cache BUN_INSTALL_CACHE_DIR=$FLEET_WORK/.cache/bun CI=true
 for x in $REPOS; do gh repo clone gr8monk3ys/$x "$FLEET_WORK/$x" -- -q --depth 5; done
 [ -z "$REPOS" ] || npx -y playwright@latest install chromium-headless-shell >/dev/null 2>&1; ls ~/Library/Caches/ms-playwright
