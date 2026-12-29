@@ -51,9 +51,13 @@
     "www.react.doctor",
     "localhost",
     "127.0.0.1",
-    "firewall-api.socket.dev"
+    "firewall-api.socket.dev",
+    "codeload.github.com"
    ],
-   "allowLocalBinding": true
+   "allowLocalBinding": true,
+   "allowMachLookup": [
+    "org.chromium.*"
+   ]
   },
   "enableWeakerNetworkIsolation": true
  }

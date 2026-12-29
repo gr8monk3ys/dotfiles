@@ -12,5 +12,9 @@ t works "write work" touch "$FLEET_WORK/x"
 for x in $REPOS; do
   cd "$FLEET_WORK/$x"; t works "git diff" git diff --stat HEAD~1
   s=$(date +%s); t works "verify $x" ./scripts/verify; echo "took $(( $(date +%s) - s ))s"; tail -25 /tmp/claude/p.out; du -sh "$FLEET_WORK"
-  t works "browser" bash -c 'mkdir -p $FLEET_WORK/b && cd $FLEET_WORK/b && npm init -y && npm i playwright && node -e "require(\"playwright\").chromium.launch().then(async b=>{const p=await b.newPage();await p.setContent(\"<h1>hi</h1>\");console.log(await p.textContent(\"h1\"));await b.close()})"'; tail -12 /tmp/claude/p.out
+  mkdir -p $FLEET_WORK/b; cd $FLEET_WORK/b; npm init -y >/dev/null; npm i playwright >/dev/null 2>&1
+  for a in none --single-process --no-zygote --in-process-gpu; do
+    t works "browser $a" env A=$a node -e 'require("playwright").chromium.launch({args:process.env.A==="none"?[]:[process.env.A]}).then(async b=>{const p=await b.newPage();await p.setContent("<h1>hi</h1>");console.log(await p.textContent("h1"));await p.screenshot({path:"s.png"});await b.close()})'
+    grep -iE "FATAL|mach|rendezvous|denied" /tmp/claude/p.out | head -4
+  done
 done
