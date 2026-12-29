@@ -1,0 +1,26 @@
+name: probe
+on:
+  push:
+    branches: [feat/factory-self-running-pclu37]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { kind: before, repos: "" }
+          - { kind: after, repos: healthcalc.xyz }
+          - { kind: after, repos: lscaturchio.xyz }
+          - { kind: after, repos: blog-ai }
+          - { kind: after, repos: discord-server }
+          - { kind: after, repos: link-flame }
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { persist-credentials: false }
+      - run: npm install -g @anthropic-ai/claude-code bun
+      - run: bash .probe/run.sh
+        env: { KIND: "${{ matrix.kind }}", REPOS: "${{ matrix.repos }}", GH_TOKEN: "${{ github.token }}" }

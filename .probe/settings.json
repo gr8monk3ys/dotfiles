@@ -1,0 +1,60 @@
+{
+ "permissions": {
+  "allow": [
+   "Bash"
+  ]
+ },
+ "sandbox": {
+  "enabled": true,
+  "allowUnsandboxedCommands": false,
+  "failIfUnavailable": true,
+  "filesystem": {
+   "allowWrite": [
+    "@BASE@/state/work"
+   ],
+   "denyRead": [
+    "~/",
+    "~/.ssh"
+   ],
+   "allowRead": [
+    "@BASE@",
+    "~/.bun",
+    "~/.nvm",
+    "~/.volta",
+    "~/.local/bin",
+    "~/.local/share/uv",
+    "~/.local/share/mise",
+    "~/.cargo/bin",
+    "~/.rustup",
+    "~/.pyenv",
+    "~/Library/Caches/ms-playwright",
+    "~/.gitconfig",
+    "~/.config/git"
+   ]
+  },
+  "network": {
+   "allowAllUnixSockets": false,
+   "deniedDomains": [],
+   "allowedDomains": [
+    "github.com",
+    "api.github.com",
+    "*.githubusercontent.com",
+    "registry.npmjs.org",
+    "pypi.org",
+    "files.pythonhosted.org",
+    "cdn.playwright.dev",
+    "playwright.download.prss.microsoft.com",
+    "binaries.prisma.sh",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "react.doctor",
+    "www.react.doctor",
+    "localhost",
+    "127.0.0.1",
+    "firewall-api.socket.dev"
+   ],
+   "allowLocalBinding": true
+  },
+  "enableWeakerNetworkIsolation": true
+ }
+}
