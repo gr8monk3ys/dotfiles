@@ -2,97 +2,103 @@
 
 [![CI](https://img.shields.io/github/actions/workflow/status/gr8monk3ys/dotfiles/ci.yml?branch=main&style=flat-square&logo=github)](https://github.com/gr8monk3ys/dotfiles/actions/workflows/ci.yml)
 
-My macOS and Arch (incl. Omarchy) environment: 26 XDG configs linked with GNU
-Stow, package manifests, and a `make verify` gate that checks both.
-Machines that stay on Windows 11 get the same layout and palette from
-[`windows/`](windows/README.md).
+My macOS and Arch setup, Omarchy included: configs linked with GNU Stow, the packages they need, and one theme across all of it. Windows 11 gets the same layout from [`windows/`](windows/README.md).
 
-Each manifest line has a comment saying why the package is installed, and `make
-verify` fails on a package without one. For the shell,
-`bin/check-alias-references` rejects any unconditional alias whose target is not
-a manifest entry, a builtin, or an allowlisted system tool. Tracked config
-carries no identity or real hosts; a regression test grep-checks that too. The
-suite is 91 BATS tests; a second interactive zsh start is budgeted at 900 ms and
-tested.
+![Colour strips of the three palettes: Field Notebook in dark greens, Monochrome 43 in black, white and greys with bright signal colours, Danse in slate with blue, vermilion and viridian](docs/assets/palettes.png)
+
+Every package has to say why it is here. The reason sits on its line in the manifest, a test fails when one is missing, and a command reads it back:
+
+```console
+$ dotfiles-why procs
+### procs
+
+Readable, searchable ps; ps itself is not shadowed. Alternatives: ps.
+
+- **Installed via:** brew, pacman
+```
 
 ## Install
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/gr8monk3ys/dotfiles/main/install.sh | bash
-```
-
-Or clone and look first:
+These are my settings, so look first:
 
 ```bash
 git clone https://github.com/gr8monk3ys/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
 make link-dry-run   # preview the symlinks
-make                # macOS: brew + casks + npm/cargo globals + link; Arch: pacman + link
+make                # install packages and link
+make init           # your git and jj identity, from templates
+make doctor         # check the result
 ```
 
-Non-interactive (what CI runs):
+On macOS, `make` installs Homebrew formulae, casks, npm and Cargo tools, then links. On Arch it runs pacman, then links. On any other Linux it only links.
+
+<details>
+<summary>One line, and unattended</summary>
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/gr8monk3ys/dotfiles/main/install.sh | bash
+```
+
+Non-interactive, as CI runs it:
 
 ```bash
 DOTFILES_ASSUME_YES=1 DOTFILES_MACHINE_TYPE=personal \
   curl -fsSL https://raw.githubusercontent.com/gr8monk3ys/dotfiles/main/install.sh | bash
+make init GIT_USER_NAME="Your Name" GIT_USER_EMAIL=you@example.com
+make init check=1   # report only; non-zero if anything is still unconfigured
 ```
 
-Machine-specific values (git/jj identity, SSH hosts, work overrides) live in
-gitignored local files; `OPERATING.md` lists them. `make` links a machine but
-cannot configure one, so finish with:
+</details>
 
-```bash
-make init          # git and jj identity, from their templates; prompts for what it needs
-make init GIT_USER_NAME="Your Name" GIT_USER_EMAIL=you@example.com   # non-interactive
-make init check=1  # report only; non-zero if anything is still unconfigured
-```
-
-## Verify
-
-```bash
-make test      # bats test
-make verify    # linters, stale refs, palette check, doc links, bats, Docker fresh install
-make doctor    # health check of the linked machine
-```
+Identity, SSH hosts and work overrides live in gitignored local files, listed in [OPERATING.md](OPERATING.md). A test checks that none of them end up in tracked config.
 
 ## What is in it
 
 | Area | Tools |
 | --- | --- |
-| Window management | AeroSpace, SketchyBar, Karabiner (vim-style navigation) |
-| Terminal | Ghostty, zsh + zinit, Starship, Zellij (tmux kept as backup) |
-| Editing / VCS | Neovim (LSP), git + delta, Jujutsu, lazygit |
-| CLI | yazi, eza, bat, ripgrep, fd, zoxide, atuin, dust, procs, bottom, broot, navi, ouch |
-| Packages | Homebrew, pacman, mise, cargo, npm |
+| Windows and keys | AeroSpace, SketchyBar, Karabiner (vim-style navigation) |
+| Terminal | Ghostty, zsh with zinit, Starship, Zellij, tmux as the backup |
+| Editing and version control | Neovim with LSP, git with delta, Jujutsu, lazygit |
+| Command line | yazi, eza, bat, ripgrep, fd, zoxide, atuin, dust, procs, bottom, broot, navi, ouch |
+| Packages | Homebrew, pacman, mise, Cargo, npm |
 
-`ls`, `cat`, `cd` are aliased to their replacements; `grep`, `find`, `du`,
-`ps`, `top` deliberately are not. Why each tool is here: `dotfiles-why <tool>`,
-or the comment on its line in [install/](install/).
+`ls`, `cat` and `cd` are aliased to their replacements. `grep`, `find`, `du`, `ps` and `top` are not, on purpose. An alias that points at something no manifest installs fails the build.
 
-Everything is themed from one place. [`.config/palette/`](.config/palette/)
-holds the palettes, one per **rice** (a whole desktop look), and every
-themed tool wears the active rice: the desktop, Ghostty, the prompt, Neovim
-and the CLI tools alike. The default on macOS and Omarchy is **Field
-Notebook**, lscaturchio.xyz at night: smoked glass over a Monet, with green
-accents. A palette change that is pushed reaches the other machines through their daily
-`make sync-install` job. **Monochrome 43** (black, white and greys) and
-`danse` (OneDark, tuned to Matisse's _La Danse_, which
-`bin/wallpaper` composes into a desktop background) are one word in
-`~/.config/palette/rice.local` away.
+## Theme
+
+The colours are written down once, in [`.config/palette/`](.config/palette/README.md), and the desktop, the terminal, the prompt, Neovim and the CLI tools all read or are rendered from there. Each palette belongs to a **rice**, a whole desktop look:
+
+- **Field Notebook**, the default: smoked glass over a Monet, one green accent.
+- **Monochrome 43**: black, white and greys, with colour only where it means something. From [43PR/dotfiles](https://github.com/43PR/dotfiles).
+- **Danse**: OneDark, tuned to Matisse's _La Danse_, which `bin/wallpaper` fetches and hangs as the desktop background.
+
+Switching is one word in `~/.config/palette/rice.local`. A palette change that is pushed reaches my other machines through their daily `make sync-install` job.
+
+## Checks
+
+```bash
+make test      # the BATS suite
+make verify    # linters, secrets, stale references, doc links, tests, a fresh install in Docker
+make doctor    # health of the linked machine
+```
+
+CI also runs the full install on macOS 15 and in an Arch container. One of the tests holds a second interactive zsh start under 900 ms.
 
 ## Layout
 
-```
+```text
 .config/     one directory per tool, each with a README
-bin/         dotfiles-doctor/update/backup/restore/sync/why, palette, wallpaper, validators
-install/     Brewfile, Caskfile, Caskfile.extra, npmfile, Rustfile, pacmanfile, Codefile, duti
-test/        BATS suite
-agents/      container for the Pi coding agent (bin/pi-box)
-docs/        agent-backup.md, hermes.md, feature map, ADRs, agent notes
-install.sh   one-line installer
-Makefile     install, link, verify targets (make help)
+bin/         doctor, update, backup, restore, sync, why, palette, wallpaper, validators
+install/     one manifest per package manager
+omarchy/     the Omarchy half of the rices
+windows/     GlazeWM, Zebar and Windows Terminal
+agents/      a container for the Pi coding agent
+test/        the BATS suite
+docs/        feature map, decisions, local agents for when the hosted one is out
 ```
 
-[OPERATING.md](OPERATING.md) is the runbook: install paths, machine profiles,
-local overrides, `make` reference, troubleshooting, conventions.
-[CHANGELOG.md](CHANGELOG.md) has the history. License: GPL-3.0.
+[OPERATING.md](OPERATING.md) is the runbook. [CHANGELOG.md](CHANGELOG.md) has the history.
+
+## License
+
+GPL-3.0, see [LICENSE](LICENSE).
