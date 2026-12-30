@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # agent-backup - Everything that takes over when Claude's limit is reached.
 #
-# One command for the Linux box: it installs what is missing, checks the rest
-# and lists what only you can do. Safe to run again. Dry run by default.
+# One command: it installs what is missing, checks the rest and lists what only
+# you can do. Safe to run again. Dry run by default. On a Mac it sets up
+# claude-backup only; the rest is the Linux box's.
 #
 # Usage:
 #   agent-backup             # check: what is there, what is missing
 #   agent-backup --apply     # install it
 #
 # What it covers (docs/agent-backup.md has the steps and the limits):
+#   - claude-backup, on every device: Claude Code on whichever model answers
 #   - the services, through homelab's host/agents.sh: Tailscale, the local
 #     model on 127.0.0.1:11435, Claude Remote Control after a reboot
 #   - Pi on that model, in a container (bin/pi-box)
@@ -32,9 +34,17 @@ ORCHESTRATOR_DIR="${ORCHESTRATOR_DIR:-$HOME/code/_orchestrator-automation}"
 LOCAL_BIN="$HOME/.local/bin"
 LEFT=()
 
-usage() { sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; }
 has() { command -v "$1" > /dev/null 2>&1; }
 todo() { LEFT+=("$*"); warn "$*"; }
+
+portable() {
+    echo "Claude Code on another model"
+    plan_link "$SCRIPT_DIR/claude-backup" "$LOCAL_BIN/claude-backup"
+    has claude || todo "Claude Code is missing: curl -fsSL https://claude.ai/install.sh | bash"
+    "$SCRIPT_DIR/claude-backup" --check | sed 's/^/  /' ||
+        LEFT+=("a model for claude-backup: claude-backup --key (online), or --box NAME (your Linux box)")
+}
 
 services() {
     echo "Services"
@@ -129,18 +139,20 @@ main() {
         -h | --help) usage; return 0 ;;
         *) die "unknown argument: $1 (try --help)" ;;
     esac
-    [[ "$(uname -s)" == Linux ]] || die "this is for the Linux box; on a Mac, bin/hermes-offline"
     ((EUID != 0)) || die "run it as yourself, not root"
     # So a check sees what an earlier run put there.
     export PATH="$LOCAL_BIN:$PATH"
     ((APPLY)) || echo "Dry run: nothing will change. Re-run with --apply to act."
 
-    services
-    pi_box
-    t3_code
-    hermes_agent
-    tmux_check
-    factory
+    if [[ "$(uname -s)" == Linux ]]; then
+        services
+        pi_box
+        t3_code
+        hermes_agent
+        tmux_check
+        factory
+    fi
+    portable
 
     echo
     plan_summary

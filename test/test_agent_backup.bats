@@ -35,7 +35,9 @@ echo "npm $*" >> "$STUB_LOG"
 mkdir -p "$HOME/.local/bin"; printf '#!/bin/sh\n' > "$HOME/.local/bin/t3"; chmod +x "$HOME/.local/bin/t3"
 STUB
     stub "$STUB_BIN/hermes" <<< '[[ "$2" == get ]] && echo "${HERMES_HAS:-muse-glimmer-1.5:30b}"; [[ "$2" == set ]] && echo "hermes $*" >> "$STUB_LOG"; exit 0'
-    for tool in socat tmux ollama; do stub "$STUB_BIN/$tool" <<< 'exit 0'; done
+    # The model answers, so claude-backup --check has nothing to ask for.
+    stub "$STUB_BIN/curl" <<< 'echo "{\"models\":[{\"name\":\"muse-glimmer-1.5:30b\"}]}"'
+    for tool in socat tmux ollama claude; do stub "$STUB_BIN/$tool" <<< 'exit 0'; done
     export PATH="$STUB_BIN:/usr/bin:/bin"
 }
 
@@ -58,6 +60,7 @@ teardown() {
     assert_success
     grep -qx 'agents.sh ' "$STUB_LOG"
     grep -q 'npm install --global --prefix' "$STUB_LOG"
+    [[ -L "$HOME/.local/bin/claude-backup" ]]
     [[ -L "$HOME/.local/bin/pi-box" && -L "$HOME/.local/bin/pi" ]]
     : > "$STUB_LOG"
     run "$SCRIPT" --apply
@@ -96,4 +99,13 @@ teardown() {
     run "$SCRIPT" --apply
     assert_failure
     assert_output --partial "pull the homelab repo"
+}
+
+@test "agent-backup on a Mac sets up claude-backup and nothing else" {
+    stub "$STUB_BIN/uname" <<< 'echo Darwin'
+    stub "$STUB_BIN/curl" <<< 'exit 7'
+    run "$SCRIPT" --apply
+    assert_failure
+    assert_output --partial "claude-backup --key"
+    [[ -L "$HOME/.local/bin/claude-backup" && ! -s "$STUB_LOG" ]]
 }

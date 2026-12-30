@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+# claude-backup - Claude Code on an open model, for when Claude's limit is reached.
+#
+# Works on any Mac or Linux machine that has Claude Code: same program, same
+# project, same questions before it acts; another model answers. It takes the
+# first of these that answers:
+#   1. the model on this computer (127.0.0.1:11435)
+#   2. the model on your Linux box, over Tailscale
+#   3. an online model at openrouter.ai, with your own key
+# Plain `claude` is not changed and stays on your Claude plan.
+#
+# Usage:
+#   cd ~/code/some-project && claude-backup    # then work as in Claude Code
+#   claude-backup -p "why does the build fail?"  # any `claude` argument works
+#   claude-backup --online ...   # go straight to 3
+#   claude-backup --check        # what answers now (asks the model one word)
+#   claude-backup --key          # save your OpenRouter key on this computer
+#   claude-backup --box NAME     # save the Linux box's Tailscale name
+#
+# BACKUP_MODEL picks another online model, such as z-ai/glm-5.3 (paid). The
+# default is free. An online model reads what Claude Code sends it, so keep
+# client code on 1 and 2. This file stands alone and runs on macOS's bash 3.2.
+
+set -euo pipefail
+
+readonly BOX_MODEL=muse-glimmer-1.5:30b BOX_PORT=11435 BOX_CONTEXT=65536
+readonly ONLINE_URL="${BACKUP_ONLINE_URL:-https://openrouter.ai/api}"
+ONLINE_MODEL="${BACKUP_MODEL:-z-ai/glm-5.3:free}"
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/claude-backup"
+
+say() { printf 'claude-backup: %s\n' "$*" >&2; }
+die() { say "$*"; exit 1; }
+saved() { cat "$CONFIG/$1" 2> /dev/null || true; }
+
+save() {
+    mkdir -p "$CONFIG"
+    chmod 700 "$CONFIG"
+    (umask 077; printf '%s\n' "$2" > "$CONFIG/$1.new")
+    mv "$CONFIG/$1.new" "$CONFIG/$1"
+}
+
+# has_model <host>: that Ollama answers and holds the model.
+has_model() {
+    curl -fsS --noproxy "$1" -m 4 "http://$1:$BOX_PORT/api/tags" 2> /dev/null | grep -qF "\"$BOX_MODEL\""
+}
+
+# online <key> <path> [curl args]: the key goes in on stdin, where `ps` cannot see it.
+online() {
+    local key="$1" path="$2"
+    shift 2
+    printf 'header = "Authorization: Bearer %s"\n' "$key" |
+        curl -sS -m 90 -K - "$@" "$ONLINE_URL$path"
+}
+
+use() { URL="$1" TOKEN="$2" MODEL="$3" WHERE="$4"; }
+
+pick() {
+    local box key
+    box="$(saved box)"
+    key="$(saved key)"
+    if [[ "$1" != online ]]; then
+        if has_model 127.0.0.1; then
+            use "http://127.0.0.1:$BOX_PORT" ollama "$BOX_MODEL" "on this computer"
+            return
+        elif [[ -n "$box" ]] && has_model "$box"; then
+            use "http://$box:$BOX_PORT" ollama "$BOX_MODEL" "on your Linux box ($box)"
+            return
+        fi
+    fi
+    [[ -n "$key" ]] || die "no model answers. Run: claude-backup --key (online model), or turn the Linux box on and run: claude-backup --box NAME"
+    use "$ONLINE_URL" "$key" "$ONLINE_MODEL" "online, at OpenRouter"
+}
+
+save_key() {
+    local key answer
+    [[ -t 0 ]] && printf 'Paste your OpenRouter key (nothing shows), then press Return: ' >&2
+    IFS= read -rs key || true
+    [[ -t 0 ]] && echo >&2
+    [[ "$key" =~ ^sk-or-[A-Za-z0-9_-]+$ ]] || die "that is not an OpenRouter key: it starts with sk-or-. Nothing was saved."
+    answer="$(online "$key" /v1/key)" || die "openrouter.ai did not answer. Nothing was saved."
+    [[ "$answer" == *'"data"'* ]] || die "OpenRouter refused that key. Nothing was saved."
+    save key "$key"
+    say "key saved in $CONFIG/key, readable by you only. Now run: claude-backup --check"
+}
+
+save_box() {
+    [[ "$1" =~ ^[A-Za-z0-9.-]+$ ]] || die "give the box's name as Tailscale shows it, such as: claude-backup --box mybox"
+    save box "$1"
+    if has_model "$1"; then
+        say "$1 answers with $BOX_MODEL"
+    else
+        say "saved, but $1 does not answer yet. It must be on, and both devices signed in to Tailscale."
+    fi
+}
+
+check() {
+    local box answer body
+    box="$(saved box)"
+    if has_model 127.0.0.1; then echo "ok       this computer"; else echo "no       this computer: no model here"; fi
+    if [[ -z "$box" ]]; then
+        echo "not set  Linux box: claude-backup --box NAME"
+    elif has_model "$box"; then
+        echo "ok       Linux box ($box)"
+    else
+        echo "no       Linux box ($box): off, or Tailscale is off"
+    fi
+    if [[ -z "$(saved key)" ]]; then
+        echo "not set  online: claude-backup --key"
+        has_model 127.0.0.1 || { [[ -n "$box" ]] && has_model "$box"; }
+        return
+    fi
+    body="{\"model\":\"$ONLINE_MODEL\",\"max_tokens\":512,\"messages\":[{\"role\":\"user\",\"content\":\"Reply with the word ok.\"}]}"
+    answer="$(online "$(saved key)" /v1/messages -H 'content-type: application/json' -H 'anthropic-version: 2023-06-01' -d "$body")" || answer="no answer"
+    if [[ "$answer" == *'"type":"message"'* ]]; then
+        echo "ok       online: $ONLINE_MODEL"
+    else
+        echo "no       online: $ONLINE_MODEL said: $(printf '%s' "$answer" | head -c 300)"
+        return 1
+    fi
+}
+
+command -v curl > /dev/null 2>&1 || die "curl is not installed"
+from=any
+case "${1:-}" in
+    -h | --help) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --key) save_key; exit ;;
+    --box) save_box "${2:-}"; exit ;;
+    --check) check; exit ;;
+    --online) from=online; shift ;;
+esac
+command -v claude > /dev/null 2>&1 || die "Claude Code is not installed: curl -fsSL https://claude.ai/install.sh | bash"
+pick "$from"
+
+# ANTHROPIC_AUTH_TOKEN wins over the Claude login, which stays as it is. Every
+# model name is set, so that no setting of yours can ask for a paid one.
+export ANTHROPIC_BASE_URL="$URL" ANTHROPIC_AUTH_TOKEN="$TOKEN" ANTHROPIC_API_KEY=""
+export ANTHROPIC_DEFAULT_OPUS_MODEL="$MODEL" ANTHROPIC_DEFAULT_SONNET_MODEL="$MODEL"
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="$MODEL" ANTHROPIC_DEFAULT_FABLE_MODEL="$MODEL"
+export CLAUDE_CODE_SUBAGENT_MODEL="$MODEL" CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1
+export CLAUDE_CODE_ATTRIBUTION_HEADER=0 CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1
+export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+[[ "$TOKEN" != ollama ]] || export CLAUDE_CODE_MAX_CONTEXT_TOKENS="$BOX_CONTEXT"
+say "$MODEL, $WHERE"
+# It asks before it acts, whatever your usual mode is: this model is weaker,
+# and auto mode needs a Claude model to judge each step.
+exec claude --model "$MODEL" --permission-mode default "$@"
