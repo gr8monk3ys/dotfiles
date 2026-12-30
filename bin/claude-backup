@@ -41,7 +41,9 @@ save() {
 
 # has_model <host>: that Ollama answers and holds the model.
 has_model() {
-    curl -fsS --noproxy "$1" -m 4 "http://$1:$BOX_PORT/api/tags" 2> /dev/null | grep -qF "\"$BOX_MODEL\""
+    local tags
+    tags="$(curl -fsS --noproxy "$1" -m 4 "http://$1:$BOX_PORT/api/tags" 2> /dev/null)" || return 1
+    [[ "$tags" == *"\"$BOX_MODEL\""* ]]
 }
 
 # online <key> <path> [curl args]: the key goes in on stdin, where `ps` cannot see it.
