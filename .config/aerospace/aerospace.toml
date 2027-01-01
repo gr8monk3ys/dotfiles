@@ -183,6 +183,10 @@ if.app-id = 'com.mitchellh.ghostty'
 run = 'move-node-to-workspace 1' # mnemonics T - Terminal
 
 [[on-window-detected]]
+if.app-id = 'com.superlogical.rex'
+run = 'move-node-to-workspace 1' # mnemonics T - Terminal
+
+[[on-window-detected]]
 if.app-id = 'org.mozilla.firefox'
 run = 'move-node-to-workspace 2'  # mnemonics W - Web browser
 

@@ -57,7 +57,7 @@ Identity, SSH hosts and work overrides live in gitignored local files, listed in
 | Area | Tools |
 | --- | --- |
 | Windows and keys | AeroSpace, SketchyBar, Karabiner (vim-style navigation) |
-| Terminal | Ghostty, zsh with zinit, Starship, Zellij, tmux as the backup |
+| Terminal | Ghostty, Rex, zsh with zinit, Starship, Zellij, tmux as the backup |
 | Editing and version control | Neovim with LSP, git with delta, Jujutsu, lazygit |
 | Command line | yazi, eza, bat, ripgrep, fd, zoxide, atuin, dust, procs, bottom, broot, navi, ouch |
 | Packages | Homebrew, pacman, mise, Cargo, npm |
